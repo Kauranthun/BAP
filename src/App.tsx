@@ -9,6 +9,7 @@ import EspaceAdmin from './pages/EspaceAdmin'
 import EspaceAssociation from './pages/EspaceAssociation'
 import Inscription from './pages/Inscription'
 import MonProfil from './pages/MonProfil'
+import NouvelleAction from './pages/NouvelleAction'
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
               <Route path="actions" element={<Actions />} />
               <Route path="profil" element={<MonProfil />} />
               <Route path="association" element={<EspaceAssociation />} />
+              <Route path="association/nouvelle" element={<NouvelleAction />} />
               <Route path="admin" element={<EspaceAdmin />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
