@@ -1,19 +1,24 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/contexte'
+import { Chargement } from '../components/ui'
 
-// Page d'accueil provisoire : remplacée par les écrans par rôle (TECH-03).
+// Accueil : visiteur → présentation ; connecté → son espace.
 export default function Accueil() {
-  const { profil } = useAuth()
+  const { session, chargement } = useAuth()
+  if (chargement) return <Chargement />
+  if (session) return <Navigate to="/profil" replace />
   return (
     <section className="py-10 text-center">
-      <h1 className="text-3xl font-bold text-sky-900">Hello BAP</h1>
-      {profil ? (
-        <p className="mt-4 text-slate-700">Bonjour {profil.nom}, votre compte est créé.</p>
-      ) : (
-        <Link to="/inscription" className="mt-6 inline-block font-semibold text-sky-700 underline">
+      <h1 className="text-3xl font-bold text-sky-900">Brigade anti-plastique</h1>
+      <p className="mt-3 text-slate-700">Trouvez une action de ramassage près de chez vous sur la rade de Brest.</p>
+      <div className="mt-8 space-y-3">
+        <Link to="/inscription" className="block rounded-lg bg-sky-700 px-4 py-3 font-semibold text-white">
           Créer un compte
         </Link>
-      )}
+        <Link to="/connexion" className="block rounded-lg border border-slate-300 bg-white px-4 py-3 font-semibold">
+          Se connecter
+        </Link>
+      </div>
     </section>
   )
 }
