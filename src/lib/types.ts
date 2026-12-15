@@ -12,3 +12,16 @@ export interface Profil {
 
 /** Colonnes lisibles de `profils` (à passer à `select`). */
 export const COLONNES_PROFIL = 'id, nom, role, type_structure, nom_referent, association_validee'
+
+/** Ligne de la vue `actions_a_venir` (US-C03). */
+export interface ActionAVenir {
+  id: string
+  association_id: string
+  titre: string
+  date: string
+  lieu: string
+  point_rdv: string
+  materiel: string
+  nb_places: number
+  places_restantes: number
+}
