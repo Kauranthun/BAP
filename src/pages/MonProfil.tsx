@@ -4,10 +4,11 @@ import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
 import { mesInscriptions, type MonInscription } from '../lib/api'
 import { dateCourte } from '../lib/dates'
-import { historiquePoints, totalPoints } from '../lib/points'
+import { historiquePoints, POINTS_PAR_NIVEAU, progression, totalPoints } from '../lib/points'
 
 // US-C02 : après connexion, points et inscriptions visibles (la liste détaillée est sur /inscriptions, US-C27).
 // US-C08 : total des points et historique des participations validées.
+// US-C09 : niveau et progression vers le niveau suivant (barème TECH-04).
 export default function MonProfil() {
   const { profil } = useAuth()
   const [inscriptions, setInscriptions] = useState<MonInscription[] | null>(null)
@@ -21,6 +22,8 @@ export default function MonProfil() {
   if (!profil) return <Chargement />
   const aVenir = inscriptions?.filter((i) => !i.action.terminee).length ?? 0
   const historique = inscriptions ? historiquePoints(inscriptions) : []
+  const total = inscriptions ? totalPoints(inscriptions) : 0
+  const prog = progression(total)
 
   return (
     <section className="space-y-4">
@@ -40,10 +43,36 @@ export default function MonProfil() {
       )}
 
       <div className="rounded-xl bg-sky-900 p-4 text-white">
-        <p className="text-sm text-sky-100">Mes points</p>
-        <p className="text-4xl font-bold" data-testid="total-points">
-          {inscriptions ? totalPoints(inscriptions) : '…'}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm text-sky-100">Mes points</p>
+            <p className="text-4xl font-bold" data-testid="total-points">
+              {inscriptions ? total : '…'}
+            </p>
+          </div>
+          {inscriptions && (
+            <p className="rounded-full bg-white px-3 py-1 text-sm font-bold text-sky-900" data-testid="niveau">
+              Niveau {prog.niveau}
+            </p>
+          )}
+        </div>
+        {inscriptions && (
+          <div className="mt-3">
+            <div
+              role="progressbar"
+              aria-label={`Progression vers le niveau ${prog.niveau + 1}`}
+              aria-valuemin={0}
+              aria-valuemax={POINTS_PAR_NIVEAU}
+              aria-valuenow={prog.acquis}
+              className="h-3 overflow-hidden rounded-full bg-sky-950/60"
+            >
+              <div className="h-full rounded-full bg-emerald-400" style={{ width: `${prog.pourcentage}%` }} />
+            </div>
+            <p className="mt-1 text-sm text-sky-100">
+              {prog.acquis} / {POINTS_PAR_NIVEAU} · encore {prog.restants} point{prog.restants > 1 ? 's' : ''} avant le niveau {prog.niveau + 1}
+            </p>
+          </div>
+        )}
         {inscriptions && (
           <p className="mt-1 text-sm text-sky-100">
             {historique.length} participation{historique.length > 1 ? 's' : ''} validée{historique.length > 1 ? 's' : ''}
