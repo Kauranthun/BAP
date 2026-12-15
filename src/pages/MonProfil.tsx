@@ -23,6 +23,19 @@ export default function MonProfil() {
     <section className="space-y-4">
       <Titre>Bonjour {profil.nom}</Titre>
 
+      {profil.role === 'groupe' && (
+        <dl className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <div className="flex justify-between gap-3 py-1">
+            <dt className="text-slate-600">Type</dt>
+            <dd className="font-medium text-slate-900">{profil.type_structure === 'ecole' ? 'École' : 'Entreprise'}</dd>
+          </div>
+          <div className="flex justify-between gap-3 py-1">
+            <dt className="text-slate-600">Référent</dt>
+            <dd className="font-medium text-slate-900">{profil.nom_referent}</dd>
+          </div>
+        </dl>
+      )}
+
       <div className="rounded-xl bg-sky-900 p-4 text-white">
         <p className="text-sm text-sky-100">Mes points</p>
         <p className="text-4xl font-bold" data-testid="total-points">
