@@ -67,3 +67,7 @@ export const SQL_LISTER_ASSOCIATIONS = `
   select id, nom, association_validee from public.profils
   where role = 'association'
   order by association_validee, nom`
+
+/** US-G03 : le groupe valide sa présence. $1 action, $2 code, $3 nombre de présents. Renvoie les points crédités
+ *  (10 × présents, plafonné aux inscrits). Erreurs : BAP02/03/04/05 comme US-C07, BAP06 pas groupe, BAP07 présents < 1. */
+export const SQL_VALIDER_PRESENCE_GROUPE = `select public.valider_presence_groupe($1, $2, $3) as points`
