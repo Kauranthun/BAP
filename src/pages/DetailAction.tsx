@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Bouton, Chargement, Champ } from '../components/ui'
-import { detailAction, ErreurApi, seDesinscrire, sInscrire } from '../lib/api'
+import { detailAction, ErreurApi, seDesinscrire, sInscrire, validerPresence } from '../lib/api'
 import { dateCourte, heure } from '../lib/dates'
 import { verifierParticipants } from '../lib/participants'
 import { libellePlaces } from '../lib/places'
@@ -30,6 +30,7 @@ export default function DetailAction() {
   const [confirmerDesinscription, setConfirmerDesinscription] = useState(false)
   const [participants, setParticipants] = useState('')
   const [erreurParticipants, setErreurParticipants] = useState<string | null>(null)
+  const [code, setCode] = useState('')
 
   useEffect(() => {
     if (!uid) return
@@ -94,9 +95,39 @@ export default function DetailAction() {
         {action.mon_inscription_id ? (
           <>
             <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
-              ✓ Vous êtes inscrit
+              {action.ma_presence_validee ? '✓ Présence validée' : '✓ Vous êtes inscrit'}
               {action.mes_participants && action.mes_participants > 1 ? ` (${action.mes_participants} participants)` : ''}
             </p>
+            {/* US-C07 : saisie du code de présence, le jour J seulement, par le citoyen inscrit. */}
+            {profil?.role === 'citoyen' && !action.ma_presence_validee && action.jour_j && (
+              <form
+                noValidate
+                className="space-y-3 rounded-lg border border-sky-200 bg-white p-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  executer(() => validerPresence(uid!, action.id, code), 'Présence validée, merci pour votre participation !')
+                }}
+              >
+                <Champ
+                  label="Code de présence"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={12}
+                  aide="Donné par l’association sur place, aujourd’hui seulement."
+                />
+                <Bouton type="submit" disabled={envoi}>
+                  {envoi ? 'Validation…' : 'Valider ma présence'}
+                </Bouton>
+              </form>
+            )}
+            {profil?.role === 'citoyen' && !action.ma_presence_validee && !action.jour_j && !action.terminee && (
+              <p className="text-center text-sm text-slate-600">
+                Le jour de l’action, saisissez ici le code donné par l’association pour valider votre présence.
+              </p>
+            )}
             {!action.terminee && !action.ma_presence_validee && (
               <Bouton
                 variante="secondaire"

@@ -16,6 +16,7 @@ export const SQL_DETAIL_ACTION = `
   select a.id, a.association_id, a.titre, a.date, a.lieu, a.point_rdv, a.materiel, a.nb_places,
          public.places_restantes(a.id) as places_restantes,
          a.date < now() as terminee,
+         public.est_jour_j(a.date) as jour_j,
          i.id as mon_inscription_id,
          i.nb_participants as mes_participants,
          coalesce(i.presence_validee, false) as ma_presence_validee
@@ -32,7 +33,8 @@ export const SQL_INSCRIRE = `
 /** US-C27 / US-C02 : mes inscriptions, par date d'action. $1 moi (la RLS refuse de toute façon celles des autres). */
 export const SQL_MES_INSCRIPTIONS = `
   select i.id, i.nb_participants, i.presence_validee, i.points_gagnes,
-         a.id as action_id, a.titre, a.date, a.lieu, a.date < now() as terminee
+         a.id as action_id, a.titre, a.date, a.lieu, a.date < now() as terminee,
+         public.est_jour_j(a.date) as jour_j
   from public.inscriptions i
   join public.actions a on a.id = i.action_id
   where i.profil_id = $1
@@ -51,3 +53,7 @@ export const SQL_INSCRITS_ACTION = `
 
 /** US-A03 : code de présence d'une de MES actions (association). $1 action. null si l'action n'est pas à moi. */
 export const SQL_CODE_PRESENCE = `select public.code_presence($1) as code`
+
+/** US-C07 : valider MA présence avec le code donné par l'association. $1 action, $2 code saisi.
+ *  Erreurs : BAP02 pas inscrit, BAP03 pas le jour J, BAP04 code faux, BAP05 déjà validée, BAP06 pas citoyen. */
+export const SQL_VALIDER_PRESENCE = `select public.valider_presence($1, $2)`

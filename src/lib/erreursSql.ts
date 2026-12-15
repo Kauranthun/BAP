@@ -5,6 +5,11 @@ const PAR_MESSAGE: [RegExp, string][] = [
   [/duplicate key value/i, '23505'],
   [/row-level security|permission denied/i, '42501'],
   [/places_insuffisantes/, 'BAP01'],
+  [/pas_inscrit/, 'BAP02'],
+  [/hors_jour_action/, 'BAP03'],
+  [/code_invalide/, 'BAP04'],
+  [/presence_deja_validee/, 'BAP05'],
+  [/validation_reservee_citoyens/, 'BAP06'],
   [/mot_de_passe_faible/, '22023'],
   [/violates check constraint/i, '23514'],
 ]

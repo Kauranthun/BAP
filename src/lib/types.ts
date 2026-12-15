@@ -35,6 +35,8 @@ export interface DetailAction {
   nb_places: number
   places_restantes: number
   terminee: boolean
+  /** L'action a lieu aujourd'hui (heure de Paris) : jour de saisie du code de présence (US-C07). */
+  jour_j: boolean
   /** Mon inscription à cette action (null si je ne suis pas inscrit). */
   mon_inscription_id: string | null
   mes_participants: number | null
