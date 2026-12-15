@@ -41,4 +41,6 @@ export interface DetailAction {
   mon_inscription_id: string | null
   mes_participants: number | null
   ma_presence_validee: boolean
+  /** Points gagnés à cette action (TECH-04). */
+  mes_points: number
 }
