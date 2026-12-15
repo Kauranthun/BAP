@@ -3,7 +3,7 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
-import { SQL_CREER_ACTION, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
+import { SQL_CREER_ACTION, SQL_DESINSCRIRE, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
 import type { ActionAVenir, DetailAction, Profil, Role } from './types'
@@ -194,4 +194,11 @@ export async function sInscrire(uid: string, actionId: string, nbParticipants = 
     if (code === '42501') throw new ErreurApi('Inscription impossible : l’action est terminée.')
     throw e
   }
+}
+
+/** US-C06 : me désinscrire (libère la place). */
+export async function seDesinscrire(uid: string, inscriptionId: string): Promise<void> {
+  const supprimees = await enTantQue(await base(), uid, SQL_DESINSCRIRE, [inscriptionId, uid])
+  if (supprimees.length === 0)
+    throw new ErreurApi('Désinscription impossible : action commencée ou présence déjà validée.')
 }
