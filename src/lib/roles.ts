@@ -19,7 +19,10 @@ export const ECRANS: Record<Role, LienNav[]> = {
     { chemin: '/signaler', libelle: 'Signaler' },
     { chemin: '/profil', libelle: 'Groupe' },
   ],
-  association: [{ chemin: '/association', libelle: 'Mes actions' }],
+  association: [
+    { chemin: '/association', libelle: 'Mes actions' },
+    { chemin: '/signalements', libelle: 'Signalements' },
+  ],
   admin: [{ chemin: '/admin', libelle: 'Associations' }],
 }
 

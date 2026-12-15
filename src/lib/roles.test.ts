@@ -33,6 +33,9 @@ describe('TECH-03 — chaque rôle n’accède qu’à ses écrans', () => {
     ['groupe', '/signaler', true],
     ['association', '/signaler', false],
     ['admin', '/signaler', false],
+    ['association', '/signalements', true],
+    ['citoyen', '/signalements', false],
+    ['groupe', '/signalements', false],
   ] as const)('%s → %s : %s', (role, chemin, attendu) => {
     expect(peutAcceder(role, chemin)).toBe(attendu)
   })

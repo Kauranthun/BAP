@@ -84,3 +84,15 @@ export const SQL_MES_SIGNALEMENTS = `
   from public.signalements
   where auteur_id = $1
   order by date desc`
+
+/** US-A06 : tous les signalements, du plus récent au plus ancien (associations et admin ; vide pour les autres). */
+export const SQL_SIGNALEMENTS = `
+  select id, lieu, description, niveau_pollution, date, statut
+  from public.signalements
+  order by date desc`
+
+/** US-A06 : marquer un signalement « traité ». $1 signalement. Aucune ligne si refusé (RLS). */
+export const SQL_MARQUER_TRAITE = `
+  update public.signalements set statut = 'traite'
+  where id = $1
+  returning id`
