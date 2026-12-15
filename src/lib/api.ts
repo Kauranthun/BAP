@@ -3,7 +3,14 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
-import { SQL_CREER_ACTION, SQL_DESINSCRIRE, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
+import {
+  SQL_CREER_ACTION,
+  SQL_DESINSCRIRE,
+  SQL_DETAIL_ACTION,
+  SQL_INSCRIRE,
+  SQL_INSCRITS_ACTION,
+  SQL_MES_INSCRIPTIONS,
+} from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
 import type { ActionAVenir, DetailAction, Profil, Role, TypeStructure } from './types'
@@ -217,4 +224,20 @@ export async function seDesinscrire(uid: string, inscriptionId: string): Promise
   const supprimees = await enTantQue(await base(), uid, SQL_DESINSCRIRE, [inscriptionId, uid])
   if (supprimees.length === 0)
     throw new ErreurApi('Désinscription impossible : action commencée ou présence déjà validée.')
+}
+
+export interface Inscrit {
+  inscription_id: string
+  nom: string
+  role: Role
+  type_structure: TypeStructure | null
+  nom_referent: string | null
+  nb_participants: number
+  presence_validee: boolean
+}
+
+/** US-A02 : inscrits d'une action de l'association connectée (vide si ce n'est pas la sienne). */
+export async function inscritsAction(uid: string, actionId: string): Promise<Inscrit[]> {
+  if (!UUID.test(actionId)) return []
+  return enTantQue<Inscrit>(await base(), uid, SQL_INSCRITS_ACTION, [actionId])
 }

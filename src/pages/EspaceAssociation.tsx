@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, LienBouton, Titre } from '../components/ui'
 import { actionsDeLAssociation, type ActionAssociation } from '../lib/api'
@@ -36,11 +36,17 @@ export default function EspaceAssociation() {
       {actions?.length === 0 && <p className="text-slate-600">Aucune action publiée.</p>}
       <ul className="space-y-3">
         {actions?.map((a) => (
-          <li key={a.id} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-semibold text-slate-900">{a.titre}</p>
-            <p className="text-sm text-slate-600">
-              {dateEtHeure(a.date)} · {a.lieu} · {a.nb_places} places
-            </p>
+          <li key={a.id}>
+            <Link
+              to={`/association/actions/${a.id}`}
+              className="block rounded-lg border border-slate-200 bg-white p-3 hover:border-sky-400"
+            >
+              <p className="font-semibold text-slate-900">{a.titre}</p>
+              <p className="text-sm text-slate-600">
+                {dateEtHeure(a.date)} · {a.lieu} · {a.nb_places} places
+              </p>
+              <p className="mt-1 text-sm font-medium text-sky-700">Voir les inscrits →</p>
+            </Link>
           </li>
         ))}
       </ul>
