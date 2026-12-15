@@ -5,6 +5,7 @@ import { codeSql } from './erreursSql'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
 import {
+  SQL_CODE_PRESENCE,
   SQL_CREER_ACTION,
   SQL_DESINSCRIRE,
   SQL_DETAIL_ACTION,
@@ -237,6 +238,13 @@ export interface Inscrit {
   nom_referent: string | null
   nb_participants: number
   presence_validee: boolean
+}
+
+/** US-A03 : code de présence d'une action de l'association connectée (null si ce n'est pas la sienne). */
+export async function codePresence(uid: string, actionId: string): Promise<string | null> {
+  if (!UUID.test(actionId)) return null
+  const [l] = await enTantQue<{ code: string | null }>(await base(), uid, SQL_CODE_PRESENCE, [actionId])
+  return l?.code ?? null
 }
 
 /** US-A02 : inscrits d'une action de l'association connectée (vide si ce n'est pas la sienne). */

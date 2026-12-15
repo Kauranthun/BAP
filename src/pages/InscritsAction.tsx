@@ -2,27 +2,33 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement } from '../components/ui'
-import { detailAction, inscritsAction, type Inscrit } from '../lib/api'
+import { codePresence, detailAction, inscritsAction, type Inscrit } from '../lib/api'
 import { dateEtHeure } from '../lib/dates'
 import type { DetailAction } from '../lib/types'
 
 const TYPE: Record<string, string> = { ecole: 'École', entreprise: 'Entreprise' }
 
 // US-A02 : l'association voit les inscrits d'une de ses actions (groupes compris).
+// US-A03 : elle y obtient aussi le code de présence à communiquer le jour de l'action.
 export default function InscritsAction() {
   const { id = '' } = useParams()
   const { session } = useAuth()
   const uid = session?.uid
   // Les données gardent l'id demandé : on n'affiche jamais celles de l'action précédente.
-  const [donnees, setDonnees] = useState<{ id: string; action: DetailAction | null; inscrits: Inscrit[] } | null>(
+  const [donnees, setDonnees] = useState<{
+    id: string
+    action: DetailAction | null
+    inscrits: Inscrit[]
+    code: string | null
+  } | null>(
     null,
   )
   const [erreur, setErreur] = useState(false)
 
   useEffect(() => {
     if (!uid) return
-    Promise.all([detailAction(uid, id), inscritsAction(uid, id)]).then(
-      ([action, inscrits]) => setDonnees({ id, action, inscrits }),
+    Promise.all([detailAction(uid, id), inscritsAction(uid, id), codePresence(uid, id)]).then(
+      ([action, inscrits, code]) => setDonnees({ id, action, inscrits, code }),
       () => setErreur(true),
     )
   }, [uid, id])
@@ -35,7 +41,7 @@ export default function InscritsAction() {
 
   if (erreur) return <Alerte type="erreur">Impossible de charger les inscrits.</Alerte>
   if (!donnees || donnees.id !== id) return <Chargement />
-  const { action, inscrits } = donnees
+  const { action, inscrits, code } = donnees
   if (!action || action.association_id !== uid)
     return (
       <section>
@@ -54,6 +60,18 @@ export default function InscritsAction() {
       <p className="mt-1 text-sm text-slate-600">
         {dateEtHeure(action.date)} · {action.lieu}
       </p>
+
+      {code && (
+        <div className="mt-4 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50 p-4 text-center">
+          <p className="text-sm font-medium text-sky-900">Code de présence</p>
+          <p className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-sky-900" aria-label={code.split('').join(' ')}>
+            {code}
+          </p>
+          <p className="mt-2 text-xs text-slate-700">
+            À communiquer aux participants sur place, le jour de l’action : ils le saisissent pour valider leur présence.
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-sky-900 p-3 text-white">

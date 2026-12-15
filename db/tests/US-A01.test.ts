@@ -45,7 +45,7 @@ describe('US-A01 — créer une action', () => {
        from public.actions where id = $1`,
       [id],
     )
-    expect(a).toEqual({ heure: '10:00', association_id: asso, code_presence: null })
+    expect(a).toEqual({ heure: '10:00', association_id: asso, code_presence: expect.stringMatching(/^[A-Z2-9]{6}$/) })
   })
 
   it('l’action apparaît côté citoyens et groupes avec toutes ses places', async () => {
