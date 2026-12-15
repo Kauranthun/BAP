@@ -9,11 +9,13 @@ export interface LienNav {
 export const ECRANS: Record<Role, LienNav[]> = {
   citoyen: [
     { chemin: '/actions', libelle: 'Actions' },
-    { chemin: '/profil', libelle: 'Mon profil' },
+    { chemin: '/inscriptions', libelle: 'Inscriptions' },
+    { chemin: '/profil', libelle: 'Profil' },
   ],
   groupe: [
     { chemin: '/actions', libelle: 'Actions' },
-    { chemin: '/profil', libelle: 'Mon groupe' },
+    { chemin: '/inscriptions', libelle: 'Inscriptions' },
+    { chemin: '/profil', libelle: 'Groupe' },
   ],
   association: [{ chemin: '/association', libelle: 'Mes actions' }],
   admin: [{ chemin: '/admin', libelle: 'Associations' }],

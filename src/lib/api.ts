@@ -3,7 +3,7 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
-import { SQL_CREER_ACTION, SQL_DETAIL_ACTION, SQL_INSCRIRE } from './sql'
+import { SQL_CREER_ACTION, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
 import type { ActionAVenir, DetailAction, Profil, Role } from './types'
@@ -77,7 +77,7 @@ export interface MonInscription {
   nb_participants: number
   presence_validee: boolean
   points_gagnes: number
-  action: { id: string; titre: string; date: string; lieu: string }
+  action: { id: string; titre: string; date: string; lieu: string; terminee: boolean }
 }
 
 /** US-C02 / US-C27 : inscriptions de l'utilisateur, par date d'action. */
@@ -91,23 +91,14 @@ export async function mesInscriptions(uid: string): Promise<MonInscription[]> {
     titre: string
     date: Date
     lieu: string
-  }>(
-    await base(),
-    uid,
-    `select i.id, i.nb_participants, i.presence_validee, i.points_gagnes,
-            a.id as action_id, a.titre, a.date, a.lieu
-     from public.inscriptions i
-     join public.actions a on a.id = i.action_id
-     where i.profil_id = $1
-     order by a.date`,
-    [uid],
-  )
+    terminee: boolean
+  }>(await base(), uid, SQL_MES_INSCRIPTIONS, [uid])
   return lignes.map((l) => ({
     id: l.id,
     nb_participants: l.nb_participants,
     presence_validee: l.presence_validee,
     points_gagnes: l.points_gagnes,
-    action: { id: l.action_id, titre: l.titre, date: iso(l.date), lieu: l.lieu },
+    action: { id: l.action_id, titre: l.titre, date: iso(l.date), lieu: l.lieu, terminee: l.terminee },
   }))
 }
 

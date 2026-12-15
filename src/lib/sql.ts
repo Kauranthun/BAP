@@ -28,3 +28,12 @@ export const SQL_INSCRIRE = `
   insert into public.inscriptions (profil_id, action_id, nb_participants)
   values ($1, $2, $3)
   returning id`
+
+/** US-C27 / US-C02 : mes inscriptions, par date d'action. $1 moi (la RLS refuse de toute façon celles des autres). */
+export const SQL_MES_INSCRIPTIONS = `
+  select i.id, i.nb_participants, i.presence_validee, i.points_gagnes,
+         a.id as action_id, a.titre, a.date, a.lieu, a.date < now() as terminee
+  from public.inscriptions i
+  join public.actions a on a.id = i.action_id
+  where i.profil_id = $1
+  order by a.date`
