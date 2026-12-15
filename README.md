@@ -1,23 +1,39 @@
 # BAP — Brigade anti-plastique
 
-PoC d'une PWA de ramassage de déchets sur la rade de Brest.
+PoC **local** d'une PWA de ramassage de déchets sur la rade de Brest.
 
-Stack : React + Vite + TypeScript + Tailwind CSS · Supabase · Vercel.
+Stack : React + Vite + TypeScript + Tailwind CSS · base PostgreSQL embarquée dans le navigateur (PGlite) · aucun serveur.
 
 ## Démarrer
 ```bash
 npm install
-cp .env.example .env.local   # puis renseigner les clés Supabase (anon uniquement)
-npm run dev
+npm run dev        # http://localhost:5173
 ```
+Au premier lancement, la base est créée dans le navigateur (IndexedDB) avec les données de démo.
+Elle survit au rechargement de la page ; chaque navigateur a sa propre base.
+
+## Comptes de démo (mot de passe `RadeDeBrest29`)
+| Email | Rôle |
+|---|---|
+| rade-propre@example.org | association validée |
+| mains-bleues@example.org | association validée |
+| admin@example.org | administrateur |
+
+Les comptes citoyens se créent via « Créer un compte ».
+
+## Outils
+- **Réinitialiser** : lien « Réinitialiser les données de démo » en bas de l'accueil (déconnecté).
+- **Inspecter la base** (mode dev) : console du navigateur → `await bapSql('select * from profils')` (sans RLS).
+- **Tester sur téléphone** : `npm run dev -- --host` puis ouvrir l'adresse réseau affichée (même Wi-Fi).
 
 ## Scripts
 - `npm run dev` : serveur de développement
 - `npm run build` : vérification TypeScript + build de production
 - `npm run lint` : lint (oxlint)
+- `npm test` : tests unitaires + tests SQL/RLS (Vitest + PGlite)
 - `npm run preview` : prévisualiser le build
 
-## Documentation
-- `CLAUDE.md` : périmètre, règles métier, backlog, organisation Git
-- `docs/DECISIONS.md` : décisions techniques
-- `docs/tests/<ID>.md` : checklists de test manuel par élément
+## Organisation
+- `db/` : SQL (auth locale, migrations, données de démo) et tests de la base
+- `src/lib/api.ts` : accès aux données, toujours au nom de l'utilisateur connecté (RLS)
+- `CLAUDE.md` : périmètre, règles métier, backlog · `docs/DECISIONS.md` · `docs/tests/<ID>.md`

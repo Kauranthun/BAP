@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
+import { mesInscriptions, type MonInscription } from '../lib/api'
 import { dateEtHeure } from '../lib/dates'
 import { totalPoints } from '../lib/points'
-import { supabase } from '../lib/supabase'
-
-interface MonInscription {
-  id: string
-  nb_participants: number
-  presence_validee: boolean
-  points_gagnes: number
-  action: { id: string; titre: string; date: string; lieu: string } | null
-}
 
 export default function MonProfil() {
   const { profil } = useAuth()
@@ -20,18 +12,7 @@ export default function MonProfil() {
 
   useEffect(() => {
     if (!profil) return
-    supabase
-      .from('inscriptions')
-      .select('id, nb_participants, presence_validee, points_gagnes, action:actions(id, titre, date, lieu)')
-      .eq('profil_id', profil.id)
-      .overrideTypes<MonInscription[], { merge: false }>()
-      .then(({ data, error }) => {
-        if (error) setErreur('Impossible de charger vos inscriptions.')
-        else
-          setInscriptions(
-            [...data].sort((a, b) => (a.action?.date ?? '').localeCompare(b.action?.date ?? '')),
-          )
-      })
+    mesInscriptions(profil.id).then(setInscriptions, () => setErreur('Impossible de charger vos inscriptions.'))
   }, [profil])
 
   if (!profil) return <Chargement />
@@ -58,12 +39,10 @@ export default function MonProfil() {
       <ul className="space-y-3">
         {inscriptions?.map((i) => (
           <li key={i.id} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-semibold text-slate-900">{i.action?.titre ?? 'Action supprimée'}</p>
-            {i.action && (
-              <p className="text-sm text-slate-600">
-                {dateEtHeure(i.action.date)} · {i.action.lieu}
-              </p>
-            )}
+            <p className="font-semibold text-slate-900">{i.action.titre}</p>
+            <p className="text-sm text-slate-600">
+              {dateEtHeure(i.action.date)} · {i.action.lieu}
+            </p>
             <p className="mt-1 text-sm">
               {i.presence_validee ? (
                 <span className="font-medium text-emerald-700">Présence validée · +{i.points_gagnes} pts</span>

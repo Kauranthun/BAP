@@ -33,11 +33,16 @@ describe('TECH-05 — données de démo', () => {
   })
 
   it('le seed est rejouable sans doublon', async () => {
-    await db.exec(readFileSync(join(process.cwd(), 'supabase', 'seed.sql'), 'utf8'))
+    await db.exec(readFileSync(join(process.cwd(), 'db', 'seed.sql'), 'utf8'))
     const [{ n }] = await admin<{ n: number }>(db, 'select count(*)::int as n from public.actions')
-    const [{ u }] = await admin<{ u: number }>(db, 'select count(*)::int as u from auth.identities')
+    const [{ u }] = await admin<{ u: number }>(db, 'select count(*)::int as u from auth.users')
     expect(n).toBe(5)
-    expect(u).toBe(2)
+    expect(u).toBe(3)
+  })
+
+  it('un compte admin de démo existe', async () => {
+    const [p] = await admin(db, `select nom, role from public.profils where id = 'a0000000-0000-4000-8000-000000000009'`)
+    expect(p).toEqual({ nom: 'Admin BAP', role: 'admin' })
   })
 
   it('un citoyen voit les 5 actions de démo', async () => {

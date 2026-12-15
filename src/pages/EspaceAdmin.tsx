@@ -1,26 +1,19 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
-import { supabase } from '../lib/supabase'
-
-interface AssociationResume {
-  id: string
-  nom: string
-  association_validee: boolean
-}
+import { listerAssociations, type AssociationResume } from '../lib/api'
 
 // Écran administrateur : la validation des comptes arrive avec US-ADM01.
 export default function EspaceAdmin() {
   const [associations, setAssociations] = useState<AssociationResume[] | null>(null)
   const [erreur, setErreur] = useState(false)
+  const { session } = useAuth()
+  const uid = session?.uid
 
   useEffect(() => {
-    supabase
-      .from('profils')
-      .select('id, nom, association_validee')
-      .eq('role', 'association')
-      .order('nom')
-      .then(({ data, error }) => (error ? setErreur(true) : setAssociations(data)))
-  }, [])
+    if (!uid) return
+    listerAssociations(uid).then(setAssociations, () => setErreur(true))
+  }, [uid])
 
   return (
     <section className="space-y-4">

@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/contexte'
+import Reinitialiser from '../components/Reinitialiser'
 import { Alerte, Chargement } from '../components/ui'
 import { accueilDuRole } from '../lib/roles'
 
@@ -20,6 +21,9 @@ export default function Accueil() {
         <Link to="/connexion" className="block rounded-lg border border-slate-300 bg-white px-4 py-3 font-semibold">
           Se connecter
         </Link>
+      </div>
+      <div className="mt-12">
+        <Reinitialiser />
       </div>
     </section>
   )

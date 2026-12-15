@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
 import { dateCourte, heure } from '../lib/dates'
 import { libellePlaces } from '../lib/places'
-import { supabase } from '../lib/supabase'
+import { actionsAVenir } from '../lib/api'
 import type { ActionAVenir } from '../lib/types'
 
 // US-C03 : actions à venir, triées par date, avec les places restantes.
 export default function Actions() {
   const [actions, setActions] = useState<ActionAVenir[] | null>(null)
   const [erreur, setErreur] = useState(false)
+  const { session } = useAuth()
+  const uid = session?.uid
 
   useEffect(() => {
-    supabase
-      .from('actions_a_venir')
-      .select('id, association_id, titre, date, lieu, point_rdv, materiel, nb_places, places_restantes')
-      .order('date')
-      .order('titre')
-      .then(({ data, error }) => (error ? setErreur(true) : setActions(data)))
-  }, [])
+    if (!uid) return
+    actionsAVenir(uid).then(setActions, () => setErreur(true))
+  }, [uid])
 
   return (
     <section>

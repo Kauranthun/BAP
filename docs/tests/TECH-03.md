@@ -14,27 +14,22 @@
 
 ## Tests automatisés (`npm test`)
 - [x] `src/lib/roles.test.ts` : 15 cas d'accès autorisé / refusé
-- [x] `supabase/tests/TECH-03.test.ts` : seul l'admin lit la liste des associations ; seule une association **validée** publie ; association et admin ne s'inscrivent pas ; citoyen (1 place) et groupe (N places) s'inscrivent
+- [x] `db/tests/TECH-03.test.ts` : seul l'admin lit la liste des associations ; seule une association **validée** publie ; association et admin ne s'inscrivent pas ; citoyen (1 place) et groupe (N places) s'inscrivent
 
 ## Préparer les comptes de test
 - Citoyen, association : via `/inscription`
-- Admin : créer un compte normal, puis dans Supabase > SQL Editor :
-  ```sql
-  update public.profils set role = 'admin'
-  where id = (select id from auth.users where email = 'admin@exemple.fr');
-  ```
-- Groupe : formulaire avec US-G01 (sprint 2). En attendant, Authentication > Add user, puis :
-  ```sql
-  update public.profils set role = 'groupe', type_structure = 'ecole', nom_referent = 'M. Le Gall'
-  where id = (select id from auth.users where email = 'groupe@exemple.fr');
-  ```
+- Admin : compte de démo `admin@example.org` / `RadeDeBrest29`. Pour promouvoir un autre compte (console) :
+  `await bapSql("update profils set role = 'admin' where id = (select id from auth.users where email = 'moi@exemple.fr')")`
+- Groupe : formulaire avec US-G01 (sprint 2). En attendant, créer un compte citoyen puis (console) :
+  `await bapSql("update profils set role = 'groupe', type_structure = 'ecole', nom_referent = 'M. Le Gall' where id = (select id from auth.users where email = 'groupe@exemple.fr')")`
+  puis se déconnecter / reconnecter.
 
 ## Checklist manuelle (390 px)
 - [ ] Visiteur : ouvrir `/actions`, `/profil`, `/association`, `/admin` → redirection vers `/connexion`
 - [ ] Citoyen : onglets « Actions » et « Mon profil » ; taper `/association` ou `/admin` dans l'URL → retour à `/actions`
 - [ ] Groupe : onglets « Actions » et « Mon groupe » ; `/admin` → retour à `/actions`
 - [ ] Association non validée : `/association` affiche « Compte en attente de validation » ; `/actions` et `/admin` → retour à `/association`
-- [ ] Association validée (après mise à `true` de `association_validee` en SQL) : « Compte association validé »
+- [ ] Association validée (`rade-propre@example.org`) : « Compte association validé »
 - [ ] Admin : `/admin` liste les associations avec « Validée » / « En attente » ; `/profil` → retour à `/admin`
 - [ ] Le rôle est affiché à côté du logo BAP ; l'onglet actif est mis en évidence
 - [ ] Navigation lisible et cliquable à 390 px (cibles ≥ 44 px)

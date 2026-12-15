@@ -1,42 +1,34 @@
-import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { supabase, supabaseConfigure } from '../lib/supabase'
-import { COLONNES_PROFIL, type Profil } from '../lib/types'
+import { lireProfil } from '../lib/api'
+import { ecouterSession, ecrireSession, lireSession, type Session } from '../lib/session'
+import type { Profil } from '../lib/types'
 import { AuthContext } from './contexte'
 
 interface ProfilCharge {
-  /** Utilisateur pour lequel le profil a été chargé (null = personne). */
+  /** Utilisateur pour lequel le profil a été chargé. */
   uid: string | null
   profil: Profil | null
 }
 
-async function lireProfil(uid: string): Promise<Profil | null> {
-  const { data } = await supabase.from('profils').select(COLONNES_PROFIL).eq('id', uid).maybeSingle<Profil>()
-  return data ?? null
+async function chargerOuDeconnecter(uid: string): Promise<Profil | null> {
+  const profil = await lireProfil(uid)
+  // Session d'une ancienne base locale (réinitialisée) : on déconnecte proprement.
+  if (!profil) ecrireSession(null)
+  return profil
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [sessionChargee, setSessionChargee] = useState(!supabaseConfigure)
+  const [session, setSession] = useState<Session | null>(lireSession)
   const [charge, setCharge] = useState<ProfilCharge>({ uid: null, profil: null })
 
-  useEffect(() => {
-    if (!supabaseConfigure) return
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setSessionChargee(true)
-    })
-    // Ne pas appeler Supabase dans ce callback (risque de blocage) : on ne fait que stocker la session.
-    const { data } = supabase.auth.onAuthStateChange((_evenement, nouvelle) => setSession(nouvelle))
-    return () => data.subscription.unsubscribe()
-  }, [])
+  useEffect(() => ecouterSession(setSession), [])
 
-  const uid = session?.user.id ?? null
+  const uid = session?.uid ?? null
 
   useEffect(() => {
     if (!uid) return
     let actif = true
-    lireProfil(uid).then((profil) => {
+    chargerOuDeconnecter(uid).then((profil) => {
       if (actif) setCharge({ uid, profil })
     })
     return () => {
@@ -45,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [uid])
 
   const rechargerProfil = useCallback(async () => {
-    if (uid) setCharge({ uid, profil: await lireProfil(uid) })
+    if (uid) setCharge({ uid, profil: await chargerOuDeconnecter(uid) })
   }, [uid])
 
   // Sans session, rien à charger ; sinon le profil doit correspondre à l'utilisateur courant.
@@ -55,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         session,
         profil: uid !== null && charge.uid === uid ? charge.profil : null,
-        chargement: !sessionChargee || !profilAJour,
+        chargement: !profilAJour,
         rechargerProfil,
       }}
     >

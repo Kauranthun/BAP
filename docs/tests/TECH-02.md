@@ -3,8 +3,8 @@
 **Critère d'acceptation :** les 4 tables existent, RLS active.
 **Statut :** à valider par le PO
 
-## Tests automatisés (`npm test`, fichier `supabase/tests/TECH-02.test.ts`)
-Exécutés sur PostgreSQL embarqué (PGlite) avec une simulation de Supabase Auth :
+## Tests automatisés (`npm test`, `db/tests/TECH-02.test.ts`)
+Exécutés sur la même base que l'app (PGlite) avec l'authentification locale :
 - [x] 4 tables `profils`, `actions`, `inscriptions`, `signalements`, RLS activée sur chacune
 - [x] Le profil est créé automatiquement à l'inscription ; rôle « admin » impossible à s'attribuer
 - [x] Un groupe sans type ni référent est refusé ; contrainte unique (profil_id, action_id)
@@ -13,11 +13,9 @@ Exécutés sur PostgreSQL embarqué (PGlite) avec une simulation de Supabase Aut
 - [x] Citoyen : ne publie pas d'action, ne s'attribue pas de points, ne s'inscrit pas pour un autre, nb_participants = 1
 - [x] Association : voit les inscriptions de ses actions, traite les signalements
 
-## Checklist manuelle sur le vrai projet Supabase
-- [ ] SQL Editor : exécuter `supabase/migrations/20261215000100_modele_donnees.sql` sans erreur
-- [ ] Table Editor : les 4 tables apparaissent avec le badge « RLS enabled »
-- [ ] Advisors > Security : aucune alerte « RLS disabled »
-- [ ] Créer un compte de test (Authentication > Add user) : une ligne apparaît dans `profils` avec le rôle `citoyen`
+## Checklist manuelle (console du navigateur, `npm run dev`)
+- [ ] `await bapSql("select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'")` → 4 tables, `relrowsecurity = true`
+- [ ] Créer un compte via l'app, puis `await bapSql('select nom, role, association_validee from profils')` → la ligne apparaît avec `citoyen`
 
 ## RLS par rôle
 | Table | anon | citoyen / groupe | association | admin |

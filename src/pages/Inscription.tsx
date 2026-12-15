@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Alerte, Bouton, Champ, Titre } from '../components/ui'
-import { traduireErreurAuth } from '../lib/erreurs'
+import { creerCompte as creerCompteLocal, ErreurApi } from '../lib/api'
 import { emailValide, LONGUEUR_MIN, verifierMotDePasse } from '../lib/motDePasse'
-import { supabase } from '../lib/supabase'
 
 type TypeCompte = 'citoyen' | 'association'
 
@@ -14,7 +13,6 @@ export default function Inscription() {
   const [motDePasse, setMotDePasse] = useState('')
   const [typeCompte, setTypeCompte] = useState<TypeCompte>('citoyen')
   const [erreur, setErreur] = useState<string | null>(null)
-  const [aConfirmer, setAConfirmer] = useState(false)
   const [envoi, setEnvoi] = useState(false)
 
   const verification = verifierMotDePasse(motDePasse)
@@ -27,33 +25,14 @@ export default function Inscription() {
     if (!verification.valide) return setErreur(`Mot de passe trop faible : il faut ${verification.erreurs.join(', ')}.`)
 
     setEnvoi(true)
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password: motDePasse,
-      options: { data: { nom: nom.trim(), role: typeCompte }, emailRedirectTo: window.location.origin },
-    })
-    setEnvoi(false)
-
-    if (error) return setErreur(traduireErreurAuth(error.message))
-    // Quand la confirmation d'email est active, Supabase ne renvoie pas d'erreur pour un email déjà pris
-    // mais un utilisateur sans identité : on le détecte ici.
-    if (data.user && data.user.identities?.length === 0) return setErreur('Un compte existe déjà avec cet email.')
-    if (data.session) return navigate('/', { replace: true })
-    setAConfirmer(true)
-  }
-
-  if (aConfirmer) {
-    return (
-      <section>
-        <Titre>Vérifiez vos emails</Titre>
-        <Alerte type="succes">
-          Compte créé. Cliquez sur le lien envoyé à <strong>{email}</strong> pour l’activer, puis connectez-vous.
-        </Alerte>
-        <Link to="/connexion" className="mt-6 block text-center font-semibold text-sky-700 underline">
-          Aller à la connexion
-        </Link>
-      </section>
-    )
+    try {
+      await creerCompteLocal({ nom, email, motDePasse, role: typeCompte })
+      navigate('/', { replace: true })
+    } catch (e) {
+      setErreur(e instanceof ErreurApi ? e.message : 'Une erreur est survenue. Réessayez.')
+    } finally {
+      setEnvoi(false)
+    }
   }
 
   return (

@@ -4,7 +4,7 @@
 **Statut :** à valider par le PO
 
 ## Tests automatisés (`npm test`)
-- [x] `supabase/tests/US-C02.test.ts` : un citoyen voit ses inscriptions (avec le titre de l'action) et la somme de ses points ; jamais celles d'un autre ; rien en anonyme
+- [x] `db/tests/US-C02.test.ts` : un citoyen voit ses inscriptions (avec le titre de l'action) et la somme de ses points ; jamais celles d'un autre ; rien en anonyme
 - [x] `src/lib/points.test.ts` : total des points
 - [x] `src/lib/dates.test.ts` : dates affichées en Europe/Paris (heure d'hiver / d'été)
 
@@ -13,7 +13,7 @@
 - [ ] Connexion avec un compte citoyen valide → arrivée sur « Bonjour <pseudo> »
 - [ ] La carte « Mes points » affiche le total (0 pour un nouveau compte)
 - [ ] La section « Mes inscriptions » liste les inscriptions (ou « Vous n'êtes inscrit à aucune action »)
-- [ ] Ajouter dans Supabase une inscription avec `presence_validee = true`, `points_gagnes = 10` → après rechargement : « Présence validée · +10 pts » et total = 10
+- [ ] Console : `await bapSql("insert into inscriptions (profil_id, action_id, presence_validee, points_gagnes) select p.id, 'b0000000-0000-4000-8000-000000000001', true, 10 from profils p join auth.users u on u.id = p.id where u.email = 'moi@exemple.fr'")` → après rechargement : « Présence validée · +10 pts » et total = 10
 - [ ] Recharger la page : on reste connecté
 - [ ] « Se déconnecter » → retour à l'accueil visiteur ; le bouton « Se connecter » réapparaît
 - [ ] Après déconnexion, `/profil` n'affiche plus aucune donnée

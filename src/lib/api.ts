@@ -1,0 +1,156 @@
+// Couche d'accès aux données du PoC (remplace supabase-js).
+// Comptes : fonctions du schéma auth (rôle « serveur »). Données : toujours via enTantQue → RLS active.
+import { base } from './base'
+import { emailValide, verifierMotDePasse } from './motDePasse'
+import { enTantQue } from './rls'
+import { ecrireSession } from './session'
+import type { ActionAVenir, Profil, Role } from './types'
+
+/** Erreur à afficher telle quelle à l'utilisateur. */
+export class ErreurApi extends Error {}
+
+const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : d)
+
+// ---------------------------------------------------------------------------
+// Comptes (US-C01, US-C02)
+// ---------------------------------------------------------------------------
+export async function creerCompte(saisie: {
+  nom: string
+  email: string
+  motDePasse: string
+  role: Extract<Role, 'citoyen' | 'association'>
+}): Promise<void> {
+  const email = saisie.email.trim().toLowerCase()
+  if (saisie.nom.trim().length < 2) throw new ErreurApi('Indiquez un nom ou pseudo (2 caractères minimum).')
+  if (!emailValide(email)) throw new ErreurApi('Adresse email invalide.')
+  const verif = verifierMotDePasse(saisie.motDePasse)
+  if (!verif.valide) throw new ErreurApi(`Mot de passe trop faible : il faut ${verif.erreurs.join(', ')}.`)
+
+  const db = await base()
+  try {
+    const { rows } = await db.query<{ id: string }>('select auth.creer_utilisateur($1, $2, $3) as id', [
+      email,
+      saisie.motDePasse,
+      { nom: saisie.nom.trim(), role: saisie.role },
+    ])
+    ecrireSession({ uid: rows[0].id, email })
+  } catch (e) {
+    const code = (e as { code?: string }).code
+    if (code === '23505') throw new ErreurApi('Un compte existe déjà avec cet email.')
+    if (code === '22023') throw new ErreurApi('Mot de passe refusé : il n’est pas assez sécurisé.')
+    throw e
+  }
+}
+
+export async function connecter(email: string, motDePasse: string): Promise<void> {
+  const db = await base()
+  const { rows } = await db.query<{ id: string | null }>('select auth.verifier_identifiants($1, $2) as id', [
+    email,
+    motDePasse,
+  ])
+  const uid = rows[0]?.id
+  if (!uid) throw new ErreurApi('Email ou mot de passe incorrect.')
+  ecrireSession({ uid, email: email.trim().toLowerCase() })
+}
+
+export function deconnecter(): void {
+  ecrireSession(null)
+}
+
+// ---------------------------------------------------------------------------
+// Données (RLS au nom de l'utilisateur connecté)
+// ---------------------------------------------------------------------------
+export async function lireProfil(uid: string): Promise<Profil | null> {
+  const [profil] = await enTantQue<Profil>(
+    await base(),
+    uid,
+    'select id, nom, role, type_structure, nom_referent, association_validee from public.profils where id = $1',
+    [uid],
+  )
+  return profil ?? null
+}
+
+export interface MonInscription {
+  id: string
+  nb_participants: number
+  presence_validee: boolean
+  points_gagnes: number
+  action: { id: string; titre: string; date: string; lieu: string }
+}
+
+/** US-C02 / US-C27 : inscriptions de l'utilisateur, par date d'action. */
+export async function mesInscriptions(uid: string): Promise<MonInscription[]> {
+  const lignes = await enTantQue<{
+    id: string
+    nb_participants: number
+    presence_validee: boolean
+    points_gagnes: number
+    action_id: string
+    titre: string
+    date: Date
+    lieu: string
+  }>(
+    await base(),
+    uid,
+    `select i.id, i.nb_participants, i.presence_validee, i.points_gagnes,
+            a.id as action_id, a.titre, a.date, a.lieu
+     from public.inscriptions i
+     join public.actions a on a.id = i.action_id
+     where i.profil_id = $1
+     order by a.date`,
+    [uid],
+  )
+  return lignes.map((l) => ({
+    id: l.id,
+    nb_participants: l.nb_participants,
+    presence_validee: l.presence_validee,
+    points_gagnes: l.points_gagnes,
+    action: { id: l.action_id, titre: l.titre, date: iso(l.date), lieu: l.lieu },
+  }))
+}
+
+/** US-C03 : actions à venir avec places restantes, triées par date. */
+export async function actionsAVenir(uid: string): Promise<ActionAVenir[]> {
+  const lignes = await enTantQue<Omit<ActionAVenir, 'date'> & { date: Date }>(
+    await base(),
+    uid,
+    `select id, association_id, titre, date, lieu, point_rdv, materiel, nb_places, places_restantes
+     from public.actions_a_venir
+     order by date, titre`,
+  )
+  return lignes.map((l) => ({ ...l, date: iso(l.date) }))
+}
+
+export interface ActionAssociation {
+  id: string
+  titre: string
+  date: string
+  lieu: string
+  nb_places: number
+}
+
+/** TECH-03 : actions publiées par l'association connectée. */
+export async function actionsDeLAssociation(uid: string): Promise<ActionAssociation[]> {
+  const lignes = await enTantQue<Omit<ActionAssociation, 'date'> & { date: Date }>(
+    await base(),
+    uid,
+    `select id, titre, date, lieu, nb_places from public.actions where association_id = $1 order by date`,
+    [uid],
+  )
+  return lignes.map((l) => ({ ...l, date: iso(l.date) }))
+}
+
+export interface AssociationResume {
+  id: string
+  nom: string
+  association_validee: boolean
+}
+
+/** TECH-03 (admin) : liste des comptes association. La RLS ne renvoie rien aux autres rôles. */
+export async function listerAssociations(uid: string): Promise<AssociationResume[]> {
+  return enTantQue<AssociationResume>(
+    await base(),
+    uid,
+    `select id, nom, association_validee from public.profils where role = 'association' order by nom`,
+  )
+}
