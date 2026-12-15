@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Bouton, Chargement } from '../components/ui'
-import { detailAction, ErreurApi, sInscrire } from '../lib/api'
+import { detailAction, ErreurApi, seDesinscrire, sInscrire } from '../lib/api'
 import { dateCourte, heure } from '../lib/dates'
 import { libellePlaces } from '../lib/places'
 import type { DetailAction as Detail } from '../lib/types'
@@ -25,6 +25,7 @@ export default function DetailAction() {
   const [erreur, setErreur] = useState(false)
   const [envoi, setEnvoi] = useState(false)
   const [message, setMessage] = useState<{ type: 'succes' | 'erreur'; texte: string } | null>(null)
+  const [confirmerDesinscription, setConfirmerDesinscription] = useState(false)
 
   useEffect(() => {
     if (!uid) return
@@ -35,6 +36,7 @@ export default function DetailAction() {
     if (!uid) return
     setEnvoi(true)
     setMessage(null)
+    setConfirmerDesinscription(false)
     try {
       await operation()
       setMessage({ type: 'succes', texte: succes })
@@ -82,10 +84,26 @@ export default function DetailAction() {
       <div className="mt-4 space-y-3">
         {message && <Alerte type={message.type}>{message.texte}</Alerte>}
         {action.mon_inscription_id ? (
-          <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
-            ✓ Vous êtes inscrit
-            {action.mes_participants && action.mes_participants > 1 ? ` (${action.mes_participants} participants)` : ''}
-          </p>
+          <>
+            <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
+              ✓ Vous êtes inscrit
+              {action.mes_participants && action.mes_participants > 1 ? ` (${action.mes_participants} participants)` : ''}
+            </p>
+            {!action.terminee && !action.ma_presence_validee && (
+              <Bouton
+                variante="secondaire"
+                disabled={envoi}
+                className={confirmerDesinscription ? 'border-red-300 text-red-700' : ''}
+                onClick={() =>
+                  confirmerDesinscription
+                    ? executer(() => seDesinscrire(uid!, action.mon_inscription_id!), 'Désinscription faite : votre place est libérée.')
+                    : setConfirmerDesinscription(true)
+                }
+              >
+                {confirmerDesinscription ? 'Confirmer la désinscription' : 'Me désinscrire'}
+              </Bouton>
+            )}
+          </>
         ) : action.terminee ? null : profil?.role === 'citoyen' ? (
           action.places_restantes > 0 ? (
             <Bouton
