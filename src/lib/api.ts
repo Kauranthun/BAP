@@ -13,6 +13,8 @@ import {
   SQL_INSCRITS_ACTION,
   SQL_LISTER_ASSOCIATIONS,
   SQL_MES_INSCRIPTIONS,
+  SQL_MES_SIGNALEMENTS,
+  SQL_SIGNALER,
   SQL_VALIDER_ASSOCIATION,
   SQL_VALIDER_PRESENCE,
   SQL_VALIDER_PRESENCE_GROUPE,
@@ -286,6 +288,34 @@ export async function validerPresenceGroupe(uid: string, actionId: string, code:
     if (message) throw new ErreurApi(message)
     throw e
   }
+}
+
+export interface Signalement {
+  id: string
+  lieu: string
+  description: string
+  niveau_pollution: 'faible' | 'moyen' | 'fort'
+  date: string
+  statut: 'nouveau' | 'traite'
+}
+
+/** US-C28 : signaler une zone de déchets (en mon nom). */
+export async function signaler(
+  uid: string,
+  s: { lieu: string; description: string; niveau: 'faible' | 'moyen' | 'fort' },
+): Promise<void> {
+  try {
+    await enTantQue(await base(), uid, SQL_SIGNALER, [uid, s.lieu.trim(), s.description.trim(), s.niveau])
+  } catch (e) {
+    if (codeSql(e) === '23514') throw new ErreurApi('Signalement incomplet : vérifiez le lieu et la description.')
+    throw e
+  }
+}
+
+/** US-C28 : mes signalements, du plus récent au plus ancien. */
+export async function mesSignalements(uid: string): Promise<Signalement[]> {
+  const lignes = await enTantQue<Omit<Signalement, 'date'> & { date: Date }>(await base(), uid, SQL_MES_SIGNALEMENTS, [uid])
+  return lignes.map((l) => ({ ...l, date: iso(l.date) }))
 }
 
 export interface Inscrit {
