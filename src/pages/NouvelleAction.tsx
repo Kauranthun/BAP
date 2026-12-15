@@ -77,7 +77,7 @@ export default function NouvelleAction() {
           {envoi ? 'Publication…' : 'Publier l’action'}
         </Bouton>
       </form>
-      <Link to="/association" className="mt-6 block text-center text-sm font-semibold text-sky-700 underline">
+      <Link to="/association" className="mt-4 block min-h-11 content-center text-center text-sm font-semibold text-sky-700 underline">
         Annuler
       </Link>
     </section>

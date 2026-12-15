@@ -26,6 +26,9 @@ Les comptes citoyens se créent via « Créer un compte ».
 - **Réinitialiser** : lien « Réinitialiser les données de démo » en bas de l'accueil (déconnecté).
 - **Inspecter la base** (mode dev) : console du navigateur → `await bapSql('select * from profils')` (sans RLS).
 - **Tester sur téléphone** : `npm run dev -- --host` puis ouvrir l'adresse réseau affichée (même Wi-Fi).
+- **Installer l'app (PWA)** : `npm run build` puis `npm run preview`, ouvrir http://localhost:4173 dans Chrome → icône « Installer » de la barre d'adresse. Une fois chargée, l'app fonctionne hors ligne.
+  Sur téléphone (`npm run preview -- --host`, adresse réseau en `http://`) l'app fonctionne mais **ne s'installe pas** : le navigateur exige `https` ou `localhost`.
+- **Icônes** : `node scripts/generer-icones.mjs` régénère `public/icons/`.
 
 ## Scripts
 - `npm run dev` : serveur de développement
