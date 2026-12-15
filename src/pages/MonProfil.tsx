@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
 import { mesInscriptions, type MonInscription } from '../lib/api'
-import { dateEtHeure } from '../lib/dates'
 import { totalPoints } from '../lib/points'
 
+// US-C02 : après connexion, points et inscriptions visibles (la liste détaillée est sur /inscriptions, US-C27).
 export default function MonProfil() {
   const { profil } = useAuth()
   const [inscriptions, setInscriptions] = useState<MonInscription[] | null>(null)
@@ -16,44 +17,31 @@ export default function MonProfil() {
   }, [profil])
 
   if (!profil) return <Chargement />
+  const aVenir = inscriptions?.filter((i) => !i.action.terminee).length ?? 0
 
   return (
-    <section>
+    <section className="space-y-4">
       <Titre>Bonjour {profil.nom}</Titre>
 
-      <div className="mb-6 rounded-xl bg-sky-900 p-4 text-white">
+      <div className="rounded-xl bg-sky-900 p-4 text-white">
         <p className="text-sm text-sky-100">Mes points</p>
         <p className="text-4xl font-bold" data-testid="total-points">
           {inscriptions ? totalPoints(inscriptions) : '…'}
         </p>
       </div>
 
-      <h2 className="mb-3 text-lg font-semibold text-slate-900">Mes inscriptions</h2>
       {erreur && <Alerte type="erreur">{erreur}</Alerte>}
-      {!erreur && !inscriptions && <Chargement />}
-      {inscriptions?.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-slate-600">
-          Vous n’êtes inscrit à aucune action pour l’instant.
-        </p>
+      {inscriptions && (
+        <Link
+          to="/inscriptions"
+          className="flex min-h-12 items-center justify-between rounded-lg border border-slate-200 bg-white p-4 hover:border-sky-400"
+        >
+          <span className="font-semibold text-slate-900">Mes inscriptions</span>
+          <span className="text-sm text-slate-600">
+            {inscriptions.length} au total · {aVenir} à venir →
+          </span>
+        </Link>
       )}
-      <ul className="space-y-3">
-        {inscriptions?.map((i) => (
-          <li key={i.id} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-semibold text-slate-900">{i.action.titre}</p>
-            <p className="text-sm text-slate-600">
-              {dateEtHeure(i.action.date)} · {i.action.lieu}
-            </p>
-            <p className="mt-1 text-sm">
-              {i.presence_validee ? (
-                <span className="font-medium text-emerald-700">Présence validée · +{i.points_gagnes} pts</span>
-              ) : (
-                <span className="text-slate-600">Présence à valider</span>
-              )}
-              {i.nb_participants > 1 && <span className="text-slate-600"> · {i.nb_participants} participants</span>}
-            </p>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
