@@ -12,8 +12,10 @@ import {
   SQL_INSCRIRE,
   SQL_INSCRITS_ACTION,
   SQL_LISTER_ASSOCIATIONS,
+  SQL_MARQUER_TRAITE,
   SQL_MES_INSCRIPTIONS,
   SQL_MES_SIGNALEMENTS,
+  SQL_SIGNALEMENTS,
   SQL_SIGNALER,
   SQL_VALIDER_ASSOCIATION,
   SQL_VALIDER_PRESENCE,
@@ -316,6 +318,18 @@ export async function signaler(
 export async function mesSignalements(uid: string): Promise<Signalement[]> {
   const lignes = await enTantQue<Omit<Signalement, 'date'> & { date: Date }>(await base(), uid, SQL_MES_SIGNALEMENTS, [uid])
   return lignes.map((l) => ({ ...l, date: iso(l.date) }))
+}
+
+/** US-A06 : tous les signalements, du plus récent au plus ancien (association). */
+export async function listerSignalements(uid: string): Promise<Signalement[]> {
+  const lignes = await enTantQue<Omit<Signalement, 'date'> & { date: Date }>(await base(), uid, SQL_SIGNALEMENTS)
+  return lignes.map((l) => ({ ...l, date: iso(l.date) }))
+}
+
+/** US-A06 : marquer un signalement « traité ». */
+export async function marquerTraite(uid: string, signalementId: string): Promise<void> {
+  const lignes = await enTantQue(await base(), uid, SQL_MARQUER_TRAITE, [signalementId])
+  if (lignes.length === 0) throw new ErreurApi('Vous ne pouvez pas modifier ce signalement.')
 }
 
 export interface Inscrit {
