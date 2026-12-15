@@ -12,7 +12,7 @@
 - [ ] `/connexion` avec un mauvais mot de passe → « Email ou mot de passe incorrect. »
 - [ ] Connexion avec un compte citoyen valide → arrivée sur « Bonjour <pseudo> »
 - [ ] La carte « Mes points » affiche le total (0 pour un nouveau compte)
-- [ ] La section « Mes inscriptions » liste les inscriptions (ou « Vous n'êtes inscrit à aucune action »)
+- [ ] « Profil » affiche le lien « Mes inscriptions · N au total · M à venir » ; la liste complète est sur l'onglet « Inscriptions » (US-C27)
 - [ ] Console : `await bapSql("insert into inscriptions (profil_id, action_id, presence_validee, points_gagnes) select p.id, 'b0000000-0000-4000-8000-000000000001', true, 10 from profils p join auth.users u on u.id = p.id where u.email = 'moi@exemple.fr'")` → après rechargement : « Présence validée · +10 pts » et total = 10
 - [ ] Recharger la page : on reste connecté
 - [ ] « Se déconnecter » → retour à l'accueil visiteur ; le bouton « Se connecter » réapparaît
