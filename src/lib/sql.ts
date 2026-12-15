@@ -43,3 +43,8 @@ export const SQL_DESINSCRIRE = `
   delete from public.inscriptions
   where id = $1 and profil_id = $2
   returning action_id`
+
+/** US-A02 : inscrits d'une de MES actions (association). $1 action. Vide si l'action n'est pas à moi. */
+export const SQL_INSCRITS_ACTION = `
+  select inscription_id, nom, role, type_structure, nom_referent, nb_participants, presence_validee
+  from public.inscrits_action($1)`
