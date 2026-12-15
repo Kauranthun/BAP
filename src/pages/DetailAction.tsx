@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
-import { Alerte, Chargement } from '../components/ui'
-import { detailAction } from '../lib/api'
+import { Alerte, Bouton, Chargement } from '../components/ui'
+import { detailAction, ErreurApi, sInscrire } from '../lib/api'
 import { dateCourte, heure } from '../lib/dates'
 import { libellePlaces } from '../lib/places'
 import type { DetailAction as Detail } from '../lib/types'
@@ -19,15 +19,32 @@ function Info({ titre, children }: { titre: string; children: ReactNode }) {
 // US-C04 : détail d'une action (RDV, horaires, matériel).
 export default function DetailAction() {
   const { id = '' } = useParams()
-  const { session } = useAuth()
+  const { session, profil } = useAuth()
   const uid = session?.uid
   const [action, setAction] = useState<Detail | null | undefined>(undefined)
   const [erreur, setErreur] = useState(false)
+  const [envoi, setEnvoi] = useState(false)
+  const [message, setMessage] = useState<{ type: 'succes' | 'erreur'; texte: string } | null>(null)
 
   useEffect(() => {
     if (!uid) return
     detailAction(uid, id).then(setAction, () => setErreur(true))
   }, [uid, id])
+
+  async function executer(operation: () => Promise<void>, succes: string) {
+    if (!uid) return
+    setEnvoi(true)
+    setMessage(null)
+    try {
+      await operation()
+      setMessage({ type: 'succes', texte: succes })
+    } catch (e) {
+      setMessage({ type: 'erreur', texte: e instanceof ErreurApi ? e.message : 'Une erreur est survenue. Réessayez.' })
+    }
+    // Recharge le détail : places restantes et statut d'inscription à jour.
+    setAction(await detailAction(uid, id))
+    setEnvoi(false)
+  }
 
   const retour = (
     <Link to="/actions" className="mb-4 inline-block min-h-11 content-center text-sm font-semibold text-sky-700">
@@ -61,6 +78,29 @@ export default function DetailAction() {
           {libellePlaces(action.places_restantes)} sur {action.nb_places}
         </Info>
       </dl>
+
+      <div className="mt-4 space-y-3">
+        {message && <Alerte type={message.type}>{message.texte}</Alerte>}
+        {action.mon_inscription_id ? (
+          <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
+            ✓ Vous êtes inscrit
+            {action.mes_participants && action.mes_participants > 1 ? ` (${action.mes_participants} participants)` : ''}
+          </p>
+        ) : action.terminee ? null : profil?.role === 'citoyen' ? (
+          action.places_restantes > 0 ? (
+            <Bouton
+              disabled={envoi}
+              onClick={() => executer(() => sInscrire(uid!, action.id), 'Inscription confirmée, à bientôt sur le terrain !')}
+            >
+              {envoi ? 'Inscription…' : 'Je m’inscris'}
+            </Bouton>
+          ) : (
+            <Bouton disabled>Complet</Bouton>
+          )
+        ) : profil?.role === 'groupe' ? (
+          <Alerte type="info">L’inscription d’un groupe avec son nombre de participants arrive bientôt.</Alerte>
+        ) : null}
+      </div>
     </section>
   )
 }
