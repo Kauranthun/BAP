@@ -6,8 +6,8 @@
 ## Écrans par rôle (`src/lib/roles.ts`)
 | Rôle | Écrans | Accueil après connexion |
 |---|---|---|
-| citoyen | `/actions`, `/profil` | `/actions` |
-| groupe | `/actions`, `/profil` | `/actions` |
+| citoyen | `/actions`, `/inscriptions`, `/profil` | `/actions` |
+| groupe | `/actions`, `/inscriptions`, `/profil` | `/actions` |
 | association | `/association` | `/association` |
 | admin | `/admin` | `/admin` |
 | visiteur | `/`, `/connexion`, `/inscription` | — |
@@ -24,8 +24,8 @@
 
 ## Checklist manuelle (390 px)
 - [ ] Visiteur : ouvrir `/actions`, `/profil`, `/association`, `/admin` → redirection vers `/connexion`
-- [ ] Citoyen : onglets « Actions » et « Mon profil » ; taper `/association` ou `/admin` dans l'URL → retour à `/actions`
-- [ ] Groupe : onglets « Actions » et « Mon groupe » ; `/admin` → retour à `/actions`
+- [ ] Citoyen : onglets « Actions », « Inscriptions » et « Profil » ; taper `/association` ou `/admin` dans l'URL → retour à `/actions`
+- [ ] Groupe : onglets « Actions », « Inscriptions » et « Groupe » ; `/admin` → retour à `/actions`
 - [ ] Association non validée : `/association` affiche « Compte en attente de validation » ; `/actions` et `/admin` → retour à `/association`
 - [ ] Association validée (`rade-propre@example.org`) : « Compte association validé »
 - [ ] Admin : `/admin` liste les associations avec « Validée » / « En attente » ; `/profil` → retour à `/admin`
