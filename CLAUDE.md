@@ -98,6 +98,12 @@ Un élément est terminé si : le critère d'acceptation est rempli, le build et
 | US-C07 | à valider |
 | TECH-04 | à valider (barème à confirmer par le PO) |
 | US-ADM01 | à valider |
+| US-C08 | à valider |
+| US-C09 | à valider |
+| US-G03 | à valider (règle de points du groupe à confirmer par le PO) |
+| US-C28 | à valider |
+| US-A06 | à valider |
+| TECH-06 | à valider (à tester sur un vrai téléphone) |
 
 ## Repères techniques
 - `npm run build`, `npm run lint` (oxlint), `npm test` (Vitest : unitaires + RLS sur PGlite) doivent passer avant toute fusion.
