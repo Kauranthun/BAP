@@ -10,10 +10,21 @@ export const SQL_CREER_ACTION = `
   where d.debut > now()
   returning id`
 
-/** US-C04 : détail d'une action (passée ou à venir), sans code de présence. $1 action. */
+/** US-C04 : détail d'une action (passée ou à venir), sans code de présence, avec MON inscription éventuelle.
+ *  $1 action. */
 export const SQL_DETAIL_ACTION = `
   select a.id, a.titre, a.date, a.lieu, a.point_rdv, a.materiel, a.nb_places,
          public.places_restantes(a.id) as places_restantes,
-         a.date < now() as terminee
+         a.date < now() as terminee,
+         i.id as mon_inscription_id,
+         i.nb_participants as mes_participants,
+         coalesce(i.presence_validee, false) as ma_presence_validee
   from public.actions a
+  left join public.inscriptions i on i.action_id = a.id and i.profil_id = auth.uid()
   where a.id = $1`
+
+/** US-C05 / US-G02 : m'inscrire à une action. $1 moi, $2 action, $3 nombre de participants (1 pour un citoyen). */
+export const SQL_INSCRIRE = `
+  insert into public.inscriptions (profil_id, action_id, nb_participants)
+  values ($1, $2, $3)
+  returning id`

@@ -34,4 +34,8 @@ export interface DetailAction {
   nb_places: number
   places_restantes: number
   terminee: boolean
+  /** Mon inscription à cette action (null si je ne suis pas inscrit). */
+  mon_inscription_id: string | null
+  mes_participants: number | null
+  ma_presence_validee: boolean
 }

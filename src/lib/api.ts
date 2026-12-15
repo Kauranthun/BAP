@@ -3,7 +3,7 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
-import { SQL_CREER_ACTION, SQL_DETAIL_ACTION } from './sql'
+import { SQL_CREER_ACTION, SQL_DETAIL_ACTION, SQL_INSCRIRE } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
 import type { ActionAVenir, DetailAction, Profil, Role } from './types'
@@ -190,4 +190,17 @@ export async function detailAction(uid: string, actionId: string): Promise<Detai
     actionId,
   ])
   return a ? { ...a, date: iso(a.date) } : null
+}
+
+/** US-C05 (citoyen, 1 place) / US-G02 (groupe, N places) : m'inscrire à une action. */
+export async function sInscrire(uid: string, actionId: string, nbParticipants = 1): Promise<void> {
+  try {
+    await enTantQue(await base(), uid, SQL_INSCRIRE, [uid, actionId, nbParticipants])
+  } catch (e) {
+    const code = codeErreur(e)
+    if (code === '23505') throw new ErreurApi('Vous êtes déjà inscrit à cette action.')
+    if (code === 'BAP01') throw new ErreurApi('Il n’y a plus assez de places pour cette action.')
+    if (code === '42501') throw new ErreurApi('Inscription impossible : l’action est terminée.')
+    throw e
+  }
 }
