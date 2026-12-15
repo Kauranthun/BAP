@@ -78,4 +78,15 @@ Un élément est terminé si : le critère d'acceptation est rempli, le build et
 ## Suivi des éléments
 | ID | Statut |
 |---|---|
-| TECH-01 | en cours |
+| TECH-01 | à valider (URL Vercel à confirmer) |
+| TECH-02 | à valider |
+| US-C01 | à valider |
+| US-C02 | à valider |
+| TECH-03 | à valider |
+| TECH-05 | à valider |
+| US-C03 | à valider |
+
+## Repères techniques
+- `npm run build`, `npm run lint` (oxlint), `npm test` (Vitest : unitaires + RLS sur PGlite) doivent passer avant toute fusion.
+- Migrations SQL : `supabase/migrations/` (appliquées à la main, voir `docs/SUPABASE.md`) ; démo : `supabase/seed.sql`.
+- Accès par rôle : `src/lib/roles.ts` + `src/auth/RouteProtegee.tsx`. Toujours lister les colonnes de `actions` (jamais `*`, `code_presence` est protégé).
