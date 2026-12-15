@@ -12,6 +12,7 @@ import {
   SQL_INSCRIRE,
   SQL_INSCRITS_ACTION,
   SQL_MES_INSCRIPTIONS,
+  SQL_VALIDER_PRESENCE,
 } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
@@ -102,7 +103,7 @@ export interface MonInscription {
   nb_participants: number
   presence_validee: boolean
   points_gagnes: number
-  action: { id: string; titre: string; date: string; lieu: string; terminee: boolean }
+  action: { id: string; titre: string; date: string; lieu: string; terminee: boolean; jour_j: boolean }
 }
 
 /** US-C02 / US-C27 : inscriptions de l'utilisateur, par date d'action. */
@@ -117,13 +118,21 @@ export async function mesInscriptions(uid: string): Promise<MonInscription[]> {
     date: Date
     lieu: string
     terminee: boolean
+    jour_j: boolean
   }>(await base(), uid, SQL_MES_INSCRIPTIONS, [uid])
   return lignes.map((l) => ({
     id: l.id,
     nb_participants: l.nb_participants,
     presence_validee: l.presence_validee,
     points_gagnes: l.points_gagnes,
-    action: { id: l.action_id, titre: l.titre, date: iso(l.date), lieu: l.lieu, terminee: l.terminee },
+    action: {
+      id: l.action_id,
+      titre: l.titre,
+      date: iso(l.date),
+      lieu: l.lieu,
+      terminee: l.terminee,
+      jour_j: l.jour_j,
+    },
   }))
 }
 
@@ -228,6 +237,26 @@ export async function seDesinscrire(uid: string, inscriptionId: string): Promise
   const supprimees = await enTantQue(await base(), uid, SQL_DESINSCRIRE, [inscriptionId, uid])
   if (supprimees.length === 0)
     throw new ErreurApi('Désinscription impossible : action commencée ou présence déjà validée.')
+}
+
+const ERREURS_PRESENCE: Record<string, string> = {
+  BAP02: 'Vous n’êtes pas inscrit à cette action.',
+  BAP03: 'Le code ne peut être saisi que le jour de l’action.',
+  BAP04: 'Code incorrect. Vérifiez-le auprès de l’association.',
+  BAP05: 'Votre présence est déjà validée.',
+  BAP06: 'Seul un participant inscrit individuellement saisit ce code.',
+}
+
+/** US-C07 : valider ma présence avec le code donné par l'association (jour J, une fois, inscrit). */
+export async function validerPresence(uid: string, actionId: string, code: string): Promise<void> {
+  if (!code.trim()) throw new ErreurApi('Saisissez le code donné par l’association.')
+  try {
+    await enTantQue(await base(), uid, SQL_VALIDER_PRESENCE, [actionId, code])
+  } catch (e) {
+    const message = ERREURS_PRESENCE[codeSql(e) ?? '']
+    if (message) throw new ErreurApi(message)
+    throw e
+  }
 }
 
 export interface Inscrit {

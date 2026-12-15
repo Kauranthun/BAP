@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import { useAuth } from '../auth/contexte'
 import type { MonInscription } from '../lib/api'
 import { dateEtHeure } from '../lib/dates'
 
 /** Liste d'inscriptions : chaque ligne mène au détail de l'action. */
 export default function ListeInscriptions({ inscriptions }: { inscriptions: MonInscription[] }) {
+  const { profil } = useAuth()
   return (
     <ul className="space-y-3">
       {inscriptions.map((i) => (
@@ -19,6 +21,8 @@ export default function ListeInscriptions({ inscriptions }: { inscriptions: MonI
             <p className="mt-1 text-sm">
               {i.presence_validee ? (
                 <span className="font-medium text-emerald-700">Présence validée · +{i.points_gagnes} pts</span>
+              ) : i.action.jour_j && profil?.role === 'citoyen' ? (
+                <span className="font-semibold text-sky-700">Aujourd’hui : saisir le code de présence →</span>
               ) : i.action.terminee ? (
                 <span className="text-slate-600">Présence non validée</span>
               ) : (
