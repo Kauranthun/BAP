@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { useAuth } from '../auth/contexte'
-import { Alerte, Chargement, Titre } from '../components/ui'
+import { Alerte, Chargement, LienBouton, Titre } from '../components/ui'
 import { actionsDeLAssociation, type ActionAssociation } from '../lib/api'
 import { dateEtHeure } from '../lib/dates'
 
@@ -8,6 +9,7 @@ export default function EspaceAssociation() {
   const { profil } = useAuth()
   const [actions, setActions] = useState<ActionAssociation[] | null>(null)
   const [erreur, setErreur] = useState(false)
+  const message = (useLocation().state as { message?: string } | null)?.message
 
   useEffect(() => {
     if (!profil) return
@@ -19,8 +21,9 @@ export default function EspaceAssociation() {
   return (
     <section className="space-y-4">
       <Titre>{profil.nom}</Titre>
+      {message && <Alerte type="succes">{message}</Alerte>}
       {profil.association_validee ? (
-        <Alerte type="succes">Compte association validé : vous pouvez publier des actions.</Alerte>
+        <LienBouton to="/association/nouvelle">+ Publier une action</LienBouton>
       ) : (
         <Alerte type="info">
           Compte en attente de validation par un administrateur BAP. Vous ne pouvez pas encore publier d’action.

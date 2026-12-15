@@ -23,3 +23,8 @@ export function heure(iso: string): string {
 export function dateEtHeure(iso: string): string {
   return `${dateCourte(iso)} à ${heure(iso)}`
 }
+
+/** Date du jour à Paris au format AAAA-MM-JJ (valeur min des champs date). */
+export function aujourdhuiParis(maintenant: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU }).format(maintenant)
+}

@@ -3,6 +3,8 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
+import { SQL_CREER_ACTION } from './sql'
+import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
 import type { ActionAVenir, Profil, Role } from './types'
 
@@ -153,4 +155,28 @@ export async function listerAssociations(uid: string): Promise<AssociationResume
     uid,
     `select id, nom, association_validee from public.profils where role = 'association' order by nom`,
   )
+}
+
+/** Code d'erreur PostgreSQL (ex. 42501 = refus RLS, 23505 = doublon). */
+const codeErreur = (e: unknown) => (e as { code?: string }).code
+
+/** US-A01 : une association validée publie une action. Renvoie l'id créé. */
+export async function creerAction(uid: string, s: SaisieAction): Promise<string> {
+  try {
+    const [cree] = await enTantQue<{ id: string }>(await base(), uid, SQL_CREER_ACTION, [
+      uid,
+      s.titre.trim(),
+      s.date,
+      s.heure,
+      s.lieu.trim(),
+      s.point_rdv.trim(),
+      s.materiel.trim(),
+      Number(s.nb_places),
+    ])
+    if (!cree) throw new ErreurApi('La date et l’heure de début doivent être dans le futur.')
+    return cree.id
+  } catch (e) {
+    if (codeErreur(e) === '42501') throw new ErreurApi('Votre compte doit être validé par un administrateur pour publier.')
+    throw e
+  }
 }

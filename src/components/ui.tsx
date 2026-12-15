@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
+import { Link } from 'react-router'
 
 export function Champ({
   label,
@@ -53,4 +54,34 @@ export function Chargement() {
 
 export function Titre({ children }: { children: ReactNode }) {
   return <h1 className="mb-4 text-2xl font-bold text-sky-900">{children}</h1>
+}
+
+export function ZoneTexte({
+  label,
+  aide,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; aide?: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-slate-800">{label}</span>
+      <textarea
+        rows={3}
+        {...props}
+        className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base text-slate-900 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+      />
+      {aide && <span className="mt-1 block text-xs text-slate-600">{aide}</span>}
+    </label>
+  )
+}
+
+/** Lien stylé comme un bouton principal (navigation). */
+export function LienBouton({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="block min-h-12 w-full rounded-lg bg-sky-700 px-4 py-3 text-center text-base font-semibold text-white hover:bg-sky-800"
+    >
+      {children}
+    </Link>
+  )
 }
