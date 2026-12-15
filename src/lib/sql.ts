@@ -19,7 +19,8 @@ export const SQL_DETAIL_ACTION = `
          public.est_jour_j(a.date) as jour_j,
          i.id as mon_inscription_id,
          i.nb_participants as mes_participants,
-         coalesce(i.presence_validee, false) as ma_presence_validee
+         coalesce(i.presence_validee, false) as ma_presence_validee,
+         coalesce(i.points_gagnes, 0) as mes_points
   from public.actions a
   left join public.inscriptions i on i.action_id = a.id and i.profil_id = auth.uid()
   where a.id = $1`

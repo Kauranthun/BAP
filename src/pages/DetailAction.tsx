@@ -95,7 +95,9 @@ export default function DetailAction() {
         {action.mon_inscription_id ? (
           <>
             <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
-              {action.ma_presence_validee ? '✓ Présence validée' : '✓ Vous êtes inscrit'}
+              {action.ma_presence_validee
+                ? `✓ Présence validée${action.mes_points > 0 ? ` · +${action.mes_points} points` : ''}`
+                : '✓ Vous êtes inscrit'}
               {action.mes_participants && action.mes_participants > 1 ? ` (${action.mes_participants} participants)` : ''}
             </p>
             {/* US-C07 : saisie du code de présence, le jour J seulement, par le citoyen inscrit. */}
