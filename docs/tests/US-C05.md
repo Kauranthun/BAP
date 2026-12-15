@@ -15,6 +15,6 @@
 - [ ] Retour à la liste : la carte affiche 19 places restantes
 - [ ] Console : `await bapSql("update actions set nb_places = 1 where id = 'b0000000-0000-4000-8000-000000000002'")`, puis s'inscrire avec un 1ᵉʳ citoyen → OK ; avec un 2ᵉ citoyen → bouton « Complet » désactivé, carte « Complet »
 - [ ] Une action terminée n'affiche pas de bouton d'inscription
-- [ ] Compte groupe : message « L'inscription d'un groupe… arrive bientôt » (US-G02, sprint 3)
+- [ ] Compte groupe : champ « Nombre de participants » à la place du bouton « Je m'inscris » (voir US-G02)
 - [ ] Bouton large et lisible à 390 px
 - [ ] Juste après « Je m'inscris », le message de confirmation s'affiche avec le nombre de places déjà décrémenté
