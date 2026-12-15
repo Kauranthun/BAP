@@ -17,3 +17,4 @@
 - [ ] Une action terminée n'affiche pas de bouton d'inscription
 - [ ] Compte groupe : message « L'inscription d'un groupe… arrive bientôt » (US-G02, sprint 3)
 - [ ] Bouton large et lisible à 390 px
+- [ ] Juste après « Je m'inscris », le message de confirmation s'affiche avec le nombre de places déjà décrémenté

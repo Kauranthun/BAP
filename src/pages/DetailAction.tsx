@@ -21,15 +21,16 @@ export default function DetailAction() {
   const { id = '' } = useParams()
   const { session, profil } = useAuth()
   const uid = session?.uid
-  const [action, setAction] = useState<Detail | null | undefined>(undefined)
+  // Tout l'état est lié à l'id demandé : on n'affiche jamais l'action précédente (navigation entre détails).
+  const [charge, setCharge] = useState<{ id: string; action: Detail | null } | null>(null)
   const [erreur, setErreur] = useState(false)
   const [envoi, setEnvoi] = useState(false)
-  const [message, setMessage] = useState<{ type: 'succes' | 'erreur'; texte: string } | null>(null)
+  const [message, setMessage] = useState<{ id: string; type: 'succes' | 'erreur'; texte: string } | null>(null)
   const [confirmerDesinscription, setConfirmerDesinscription] = useState(false)
 
   useEffect(() => {
     if (!uid) return
-    detailAction(uid, id).then(setAction, () => setErreur(true))
+    detailAction(uid, id).then((a) => setCharge({ id, action: a }), () => setErreur(true))
   }, [uid, id])
 
   async function executer(operation: () => Promise<void>, succes: string) {
@@ -37,14 +38,17 @@ export default function DetailAction() {
     setEnvoi(true)
     setMessage(null)
     setConfirmerDesinscription(false)
+    let resultat: { type: 'succes' | 'erreur'; texte: string }
     try {
       await operation()
-      setMessage({ type: 'succes', texte: succes })
+      resultat = { type: 'succes', texte: succes }
     } catch (e) {
-      setMessage({ type: 'erreur', texte: e instanceof ErreurApi ? e.message : 'Une erreur est survenue. Réessayez.' })
+      resultat = { type: 'erreur', texte: e instanceof ErreurApi ? e.message : 'Une erreur est survenue. Réessayez.' }
     }
-    // Recharge le détail : places restantes et statut d'inscription à jour.
-    setAction(await detailAction(uid, id))
+    // Recharge le détail AVANT d'afficher le message : places et statut sont à jour en même temps.
+    const aJour = await detailAction(uid, id)
+    setCharge({ id, action: aJour })
+    setMessage({ id, ...resultat })
     setEnvoi(false)
   }
 
@@ -55,7 +59,8 @@ export default function DetailAction() {
   )
 
   if (erreur) return <Alerte type="erreur">Impossible de charger l’action.</Alerte>
-  if (action === undefined) return <Chargement />
+  if (!charge || charge.id !== id) return <Chargement />
+  const { action } = charge
   if (action === null)
     return (
       <section>
@@ -82,7 +87,7 @@ export default function DetailAction() {
       </dl>
 
       <div className="mt-4 space-y-3">
-        {message && <Alerte type={message.type}>{message.texte}</Alerte>}
+        {message?.id === id && <Alerte type={message.type}>{message.texte}</Alerte>}
         {action.mon_inscription_id ? (
           <>
             <p className="rounded-lg bg-emerald-50 p-3 text-center font-semibold text-emerald-800">
