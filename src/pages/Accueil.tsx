@@ -1,12 +1,14 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/contexte'
-import { Chargement } from '../components/ui'
+import { Alerte, Chargement } from '../components/ui'
+import { accueilDuRole } from '../lib/roles'
 
-// Accueil : visiteur → présentation ; connecté → son espace.
+// Accueil : visiteur → présentation ; connecté → l'écran d'accueil de son rôle (TECH-03).
 export default function Accueil() {
-  const { session, chargement } = useAuth()
+  const { session, profil, chargement } = useAuth()
   if (chargement) return <Chargement />
-  if (session) return <Navigate to="/profil" replace />
+  if (session && profil) return <Navigate to={accueilDuRole(profil.role)} replace />
+  if (session) return <Alerte type="erreur">Profil introuvable. Déconnectez-vous puis reconnectez-vous.</Alerte>
   return (
     <section className="py-10 text-center">
       <h1 className="text-3xl font-bold text-sky-900">Brigade anti-plastique</h1>
