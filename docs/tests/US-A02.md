@@ -15,5 +15,6 @@
 - [ ] Compteurs : Participants 13 / 20, Inscriptions 2
 - [ ] Liste : nom du citoyen « 1 pers. » ; nom du groupe « Groupe · École · réf. … » « 12 pers. »
 - [ ] Action sans inscrit → « Personne n'est encore inscrit. »
-- [ ] `mains-bleues@example.org` ouvre l'URL de cette action → liste vide
+- [ ] `mains-bleues@example.org` ouvre l'URL de cette action → « Cette action n'appartient pas à votre association. » (aucun inscrit montré)
+- [ ] Passer d'une action à une autre : jamais les inscrits de l'action précédente
 - [ ] Noms longs : retour à la ligne, pas de défilement horizontal à 390 px

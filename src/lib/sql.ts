@@ -13,7 +13,7 @@ export const SQL_CREER_ACTION = `
 /** US-C04 : détail d'une action (passée ou à venir), sans code de présence, avec MON inscription éventuelle.
  *  $1 action. */
 export const SQL_DETAIL_ACTION = `
-  select a.id, a.titre, a.date, a.lieu, a.point_rdv, a.materiel, a.nb_places,
+  select a.id, a.association_id, a.titre, a.date, a.lieu, a.point_rdv, a.materiel, a.nb_places,
          public.places_restantes(a.id) as places_restantes,
          a.date < now() as terminee,
          i.id as mon_inscription_id,

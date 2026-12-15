@@ -13,13 +13,16 @@ export default function InscritsAction() {
   const { id = '' } = useParams()
   const { session } = useAuth()
   const uid = session?.uid
-  const [donnees, setDonnees] = useState<{ action: DetailAction | null; inscrits: Inscrit[] } | null>(null)
+  // Les données gardent l'id demandé : on n'affiche jamais celles de l'action précédente.
+  const [donnees, setDonnees] = useState<{ id: string; action: DetailAction | null; inscrits: Inscrit[] } | null>(
+    null,
+  )
   const [erreur, setErreur] = useState(false)
 
   useEffect(() => {
     if (!uid) return
     Promise.all([detailAction(uid, id), inscritsAction(uid, id)]).then(
-      ([action, inscrits]) => setDonnees({ action, inscrits }),
+      ([action, inscrits]) => setDonnees({ id, action, inscrits }),
       () => setErreur(true),
     )
   }, [uid, id])
@@ -31,13 +34,15 @@ export default function InscritsAction() {
   )
 
   if (erreur) return <Alerte type="erreur">Impossible de charger les inscrits.</Alerte>
-  if (!donnees) return <Chargement />
+  if (!donnees || donnees.id !== id) return <Chargement />
   const { action, inscrits } = donnees
-  if (!action)
+  if (!action || action.association_id !== uid)
     return (
       <section>
         {retour}
-        <Alerte type="info">Cette action n’existe pas.</Alerte>
+        <Alerte type="info">
+          {action ? 'Cette action n’appartient pas à votre association.' : 'Cette action n’existe pas.'}
+        </Alerte>
       </section>
     )
 

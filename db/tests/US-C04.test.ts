@@ -26,6 +26,7 @@ describe('US-C04 — détail d’une action', () => {
   ])('le %s voit le RDV, l’heure de début (Paris) et le matériel', async (_r, uid) => {
     const [a] = await en<Record<string, unknown> & { date: Date }>(db, uid(), SQL_DETAIL_ACTION, [MINOU])
     expect(a).toMatchObject({
+      association_id: 'a0000000-0000-4000-8000-000000000001',
       titre: 'Nettoyage de la plage du Minou',
       lieu: 'Plouzané',
       point_rdv: 'Parking du phare du Minou',

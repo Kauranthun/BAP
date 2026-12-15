@@ -26,6 +26,7 @@ export interface ActionAVenir {
 /** Détail d'une action (US-C04). */
 export interface DetailAction {
   id: string
+  association_id: string
   titre: string
   date: string
   lieu: string
