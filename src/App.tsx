@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import Accueil from './pages/Accueil'
 import Actions from './pages/Actions'
 import Connexion from './pages/Connexion'
+import DetailAction from './pages/DetailAction'
 import EspaceAdmin from './pages/EspaceAdmin'
 import EspaceAssociation from './pages/EspaceAssociation'
 import Inscription from './pages/Inscription'
@@ -24,6 +25,7 @@ export default function App() {
             {/* Écrans protégés : l'accès par rôle est défini dans src/lib/roles.ts */}
             <Route element={<RouteProtegee />}>
               <Route path="actions" element={<Actions />} />
+              <Route path="actions/:id" element={<DetailAction />} />
               <Route path="profil" element={<MonProfil />} />
               <Route path="association" element={<EspaceAssociation />} />
               <Route path="association/nouvelle" element={<NouvelleAction />} />

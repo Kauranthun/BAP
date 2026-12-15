@@ -9,3 +9,11 @@ export const SQL_CREER_ACTION = `
   from (select ($3::date + $4::time) at time zone 'Europe/Paris' as debut) d
   where d.debut > now()
   returning id`
+
+/** US-C04 : détail d'une action (passée ou à venir), sans code de présence. $1 action. */
+export const SQL_DETAIL_ACTION = `
+  select a.id, a.titre, a.date, a.lieu, a.point_rdv, a.materiel, a.nb_places,
+         public.places_restantes(a.id) as places_restantes,
+         a.date < now() as terminee
+  from public.actions a
+  where a.id = $1`
