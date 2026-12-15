@@ -86,10 +86,18 @@ Un élément est terminé si : le critère d'acceptation est rempli, le build et
 | TECH-03 | à valider |
 | TECH-05 | à valider |
 | US-C03 | à valider |
+| US-A01 | à valider |
+| US-C04 | à valider |
+| US-C05 | à valider |
+| US-C27 | à valider |
+| US-C06 | à valider |
+| US-G01 | à valider |
+| US-A02 | à valider |
 
 ## Repères techniques
 - `npm run build`, `npm run lint` (oxlint), `npm test` (Vitest : unitaires + RLS sur PGlite) doivent passer avant toute fusion.
 - SQL : `db/auth-local.sql` (auth locale) puis `db/migrations/*.sql` puis `db/seed.sql`, exécutés au premier lancement par `src/lib/base.ts`. Changer un fichier SQL crée une nouvelle base locale (empreinte dans le nom).
 - Accès aux données : uniquement via `src/lib/api.ts` → `enTantQue(uid, …)` (`src/lib/rls.ts`), donc toujours avec la RLS. Tests SQL : `db/tests/`.
 - Console de dev : `await bapSql('select * from profils')` (super-utilisateur, sans RLS).
+- Un seul onglet à la fois (verrou Web Locks, `src/lib/base.ts`) ; un 2ᵉ onglet attend la fermeture du 1ᵉʳ.
 - Accès par rôle : `src/lib/roles.ts` + `src/auth/RouteProtegee.tsx`. Toujours lister les colonnes de `actions` (jamais `*`, `code_presence` est protégé).
