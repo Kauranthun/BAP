@@ -9,9 +9,10 @@ Rôle de Claude : développeur senior qui aide à réaliser le PoC de l'applicat
 
 ## 2. Stack imposée
 - Front : React + Vite + TypeScript + Tailwind CSS, mobile-first, installable (PWA).
-- Back : Supabase (PostgreSQL, Supabase Auth email + mot de passe, Row Level Security sur TOUTES les tables).
-- Hébergement : Vercel, déploiement automatique à chaque push sur main.
-- Git + GitHub. Aucun secret commité : fournir un `.env.example`. La clé service_role n'apparaît jamais côté front.
+- Back : **aucun serveur**. Base PostgreSQL embarquée dans le navigateur (PGlite, WASM), enregistrée dans IndexedDB ; authentification locale email + mot de passe (bcrypt via pgcrypto) ; Row Level Security sur TOUTES les tables.
+- Exécution : **PoC local uniquement** (`npm run dev`). Pas d'hébergement, pas de Supabase, pas de Vercel.
+- Git + GitHub. Aucun secret commité.
+- *Stack modifiée le 2026-12-15 à la demande de l'équipe (Supabase + Vercel abandonnés au profit d'un PoC local) ; voir `docs/DECISIONS.md`.*
 
 ## 3. Modèle de données (TECH-02)
 - profils : id (= auth.users.id), nom ou pseudo, role (citoyen | association | groupe | admin), type_structure (ecole | entreprise | null), nom_referent, association_validee (bool).
@@ -73,12 +74,12 @@ Un élément est terminé si : le critère d'acceptation est rempli, le build et
 - `CLAUDE.md` (ce fichier) reprend les sections 1 à 8 du prompt initial. C'est la mémoire de Claude entre les sessions.
 - Avant chaque élément, annoncer le plan en 5 lignes maximum.
 - Si une décision n'est pas couverte par ce document, choisir la solution la plus simple, la consigner dans `docs/DECISIONS.md` et la signaler.
-- Ne pas créer de compte Supabase, Vercel ou GitHub à la place de l'utilisateur : le guider pas à pas pour ces étapes et attendre sa confirmation.
+- Ne pas créer de compte GitHub (ou autre service en ligne) à la place de l'utilisateur : le guider pas à pas pour ces étapes et attendre sa confirmation.
 
 ## Suivi des éléments
 | ID | Statut |
 |---|---|
-| TECH-01 | à valider (URL Vercel à confirmer) |
+| TECH-01 | à valider (critère adapté : app accessible **en local**, à faire accepter par le PO) |
 | TECH-02 | à valider |
 | US-C01 | à valider |
 | US-C02 | à valider |
@@ -88,5 +89,7 @@ Un élément est terminé si : le critère d'acceptation est rempli, le build et
 
 ## Repères techniques
 - `npm run build`, `npm run lint` (oxlint), `npm test` (Vitest : unitaires + RLS sur PGlite) doivent passer avant toute fusion.
-- Migrations SQL : `supabase/migrations/` (appliquées à la main, voir `docs/SUPABASE.md`) ; démo : `supabase/seed.sql`.
+- SQL : `db/auth-local.sql` (auth locale) puis `db/migrations/*.sql` puis `db/seed.sql`, exécutés au premier lancement par `src/lib/base.ts`. Changer un fichier SQL crée une nouvelle base locale (empreinte dans le nom).
+- Accès aux données : uniquement via `src/lib/api.ts` → `enTantQue(uid, …)` (`src/lib/rls.ts`), donc toujours avec la RLS. Tests SQL : `db/tests/`.
+- Console de dev : `await bapSql('select * from profils')` (super-utilisateur, sans RLS).
 - Accès par rôle : `src/lib/roles.ts` + `src/auth/RouteProtegee.tsx`. Toujours lister les colonnes de `actions` (jamais `*`, `code_presence` est protégé).
