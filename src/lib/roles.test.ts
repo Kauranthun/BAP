@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import { accueilDuRole, peutAcceder } from './roles'
+
+describe('TECH-03 — chaque rôle n’accède qu’à ses écrans', () => {
+  it('accueil par rôle', () => {
+    expect(accueilDuRole('citoyen')).toBe('/actions')
+    expect(accueilDuRole('groupe')).toBe('/actions')
+    expect(accueilDuRole('association')).toBe('/association')
+    expect(accueilDuRole('admin')).toBe('/admin')
+  })
+
+  it.each([
+    ['citoyen', '/actions', true],
+    ['citoyen', '/actions/123', true],
+    ['citoyen', '/profil', true],
+    ['citoyen', '/association', false],
+    ['citoyen', '/admin', false],
+    ['groupe', '/actions', true],
+    ['groupe', '/profil', true],
+    ['groupe', '/admin', false],
+    ['association', '/association', true],
+    ['association', '/actions', false],
+    ['association', '/admin', false],
+    ['admin', '/admin', true],
+    ['admin', '/association', false],
+    ['admin', '/profil', false],
+    ['citoyen', '/actionsXYZ', false],
+  ] as const)('%s → %s : %s', (role, chemin, attendu) => {
+    expect(peutAcceder(role, chemin)).toBe(attendu)
+  })
+})

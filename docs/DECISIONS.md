@@ -20,3 +20,6 @@ Décisions non couvertes par `CLAUDE.md`, choisies au plus simple. À relire par
 | 2026-12-15 | US-C01 | Le formulaire d'inscription propose **Citoyen** ou **Association** (compte non validé par défaut). Le compte groupe arrive avec US-G01. | Le backlog n'a pas d'élément « inscription association » alors que US-ADM01 suppose ces comptes ; c'est le plus simple. |
 | 2026-12-15 | US-C01 | **Confirmation d'email désactivée** dans Supabase pour le PoC ; le code gère quand même les deux cas. | Le SMTP par défaut de Supabase est limité à quelques mails/heure : bloquant en démo. |
 | 2026-12-15 | US-C01 | Routage avec `react-router` ; client `@supabase/supabase-js` avec la seule clé anon. | Bibliothèques standard. |
+| 2026-12-15 | TECH-03 | Accès par rôle centralisé dans `src/lib/roles.ts` + un seul composant de garde `RouteProtegee`. La sécurité réelle reste la RLS. | Une seule source de vérité, testable. |
+| 2026-12-15 | TECH-03 | Un compte **admin** se crée uniquement par SQL (promotion d'un compte existant). | Aucun écran de création d'admin dans le MVP ; empêche toute auto-promotion. |
+| 2026-12-15 | TECH-03 | L'admin n'a pas accès aux écrans citoyen (pas d'inscription à une action) ; l'association non plus. | « Chaque rôle n'accède qu'à ses écrans ». |
