@@ -16,3 +16,7 @@ Décisions non couvertes par `CLAUDE.md`, choisies au plus simple. À relire par
 | 2026-12-15 | TECH-02 | Les actions sont lisibles par **tout utilisateur connecté** (pas par les visiteurs anonymes). | Le plus simple ; seul `code_presence` est sensible. |
 | 2026-12-15 | TECH-02 | Tests RLS automatisés avec **Vitest + PGlite** (PostgreSQL WASM) et une simulation de Supabase (`supabase/tests/supabase-stub.sql`). | Pas de Docker / CLI Supabase sur le poste ; vérifie le vrai SQL sans compte. |
 | 2026-12-15 | TECH-02 | Migrations SQL dans `supabase/migrations/`, appliquées à la main via le SQL Editor de Supabase. | Pas de CLI Supabase installée ; aucune clé à manipuler. |
+| 2026-12-15 | US-C01 | Mot de passe : **12 caractères min.** avec minuscule, majuscule et chiffre, vérifié côté client **et** dans le réglage Supabase Auth. | Recommandation CNIL (12 caractères + complexité) et option native de Supabase. |
+| 2026-12-15 | US-C01 | Le formulaire d'inscription propose **Citoyen** ou **Association** (compte non validé par défaut). Le compte groupe arrive avec US-G01. | Le backlog n'a pas d'élément « inscription association » alors que US-ADM01 suppose ces comptes ; c'est le plus simple. |
+| 2026-12-15 | US-C01 | **Confirmation d'email désactivée** dans Supabase pour le PoC ; le code gère quand même les deux cas. | Le SMTP par défaut de Supabase est limité à quelques mails/heure : bloquant en démo. |
+| 2026-12-15 | US-C01 | Routage avec `react-router` ; client `@supabase/supabase-js` avec la seule clé anon. | Bibliothèques standard. |
