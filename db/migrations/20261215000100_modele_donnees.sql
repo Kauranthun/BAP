@@ -1,5 +1,5 @@
 -- TECH-02 : modèle de données BAP (profils, actions, inscriptions, signalements)
--- À exécuter dans Supabase > SQL Editor (ou `supabase db push`).
+-- Exécutée automatiquement au premier lancement de l'app (base PGlite locale), après db/auth-local.sql.
 -- RLS activée sur TOUTES les tables ; les droits sont donnés colonne par colonne.
 
 -- ---------------------------------------------------------------------------
@@ -87,7 +87,7 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- Création automatique du profil à l'inscription (Supabase Auth)
+-- Création automatique du profil à l'inscription (auth locale, db/auth-local.sql)
 -- Le rôle vient des métadonnées d'inscription ; « admin » n'est JAMAIS accepté.
 -- ---------------------------------------------------------------------------
 create function public.creer_profil()
@@ -128,7 +128,7 @@ alter table public.actions enable row level security;
 alter table public.inscriptions enable row level security;
 alter table public.signalements enable row level security;
 
--- Supabase donne par défaut tous les droits à anon/authenticated : on repart de zéro.
+-- Le schéma public donne par défaut tous les droits (comme Supabase) à anon/authenticated : on repart de zéro.
 revoke all on public.profils, public.actions, public.inscriptions, public.signalements from anon, authenticated;
 revoke execute on function public.creer_profil() from public, anon, authenticated;
 
