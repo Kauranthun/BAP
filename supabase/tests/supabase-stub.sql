@@ -21,7 +21,11 @@ create table auth.users (
   confirmation_token text,
   email_change text,
   email_change_token_new text,
-  recovery_token text
+  recovery_token text,
+  email_change_token_current text,
+  phone_change text,
+  phone_change_token text,
+  reauthentication_token text
 );
 
 create table auth.identities (
