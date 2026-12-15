@@ -48,3 +48,6 @@ export const SQL_DESINSCRIRE = `
 export const SQL_INSCRITS_ACTION = `
   select inscription_id, nom, role, type_structure, nom_referent, nb_participants, presence_validee
   from public.inscrits_action($1)`
+
+/** US-A03 : code de présence d'une de MES actions (association). $1 action. null si l'action n'est pas à moi. */
+export const SQL_CODE_PRESENCE = `select public.code_presence($1) as code`
