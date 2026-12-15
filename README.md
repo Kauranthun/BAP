@@ -11,6 +11,7 @@ npm run dev        # http://localhost:5173
 ```
 Au premier lancement, la base est créée dans le navigateur (IndexedDB) avec les données de démo.
 Elle survit au rechargement de la page ; chaque navigateur a sa propre base.
+**Un seul onglet à la fois** : un 2ᵉ onglet attend que le 1ᵉʳ soit fermé.
 
 ## Comptes de démo (mot de passe `RadeDeBrest29`)
 | Email | Rôle |
