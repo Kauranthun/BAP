@@ -21,7 +21,7 @@ export default function ListeInscriptions({ inscriptions }: { inscriptions: MonI
             <p className="mt-1 text-sm">
               {i.presence_validee ? (
                 <span className="font-medium text-emerald-700">Présence validée · +{i.points_gagnes} pts</span>
-              ) : i.action.jour_j && profil?.role === 'citoyen' ? (
+              ) : i.action.jour_j && (profil?.role === 'citoyen' || profil?.role === 'groupe') ? (
                 <span className="font-semibold text-sky-700">Aujourd’hui : saisir le code de présence →</span>
               ) : i.action.terminee ? (
                 <span className="text-slate-600">Présence non validée</span>

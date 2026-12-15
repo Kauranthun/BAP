@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Bouton, Chargement, Champ } from '../components/ui'
-import { detailAction, ErreurApi, seDesinscrire, sInscrire, validerPresence } from '../lib/api'
+import { detailAction, ErreurApi, seDesinscrire, sInscrire, validerPresence, validerPresenceGroupe } from '../lib/api'
 import { dateCourte, heure } from '../lib/dates'
 import { verifierParticipants } from '../lib/participants'
 import { libellePlaces } from '../lib/places'
@@ -31,6 +31,7 @@ export default function DetailAction() {
   const [participants, setParticipants] = useState('')
   const [erreurParticipants, setErreurParticipants] = useState<string | null>(null)
   const [code, setCode] = useState('')
+  const [presents, setPresents] = useState('')
 
   useEffect(() => {
     if (!uid) return
@@ -125,7 +126,47 @@ export default function DetailAction() {
                 </Bouton>
               </form>
             )}
-            {profil?.role === 'citoyen' && !action.ma_presence_validee && !action.jour_j && !action.terminee && (
+            {/* US-G03 : le référent valide la présence du groupe (code + nombre de présents). */}
+            {profil?.role === 'groupe' && !action.ma_presence_validee && action.jour_j && (
+              <form
+                noValidate
+                className="space-y-3 rounded-lg border border-sky-200 bg-white p-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  executer(
+                    () => validerPresenceGroupe(uid!, action.id, code, Number(presents)).then(() => undefined),
+                    'Présence du groupe validée, merci pour votre participation !',
+                  )
+                }}
+              >
+                <Champ
+                  label="Code de présence"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={12}
+                  aide="Donné par l’association sur place, aujourd’hui seulement."
+                />
+                <Champ
+                  label="Nombre de présents"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  value={presents}
+                  onChange={(e) => setPresents(e.target.value)}
+                  aide={`${action.mes_participants} inscrits : les points comptent au plus ${action.mes_participants} présents.`}
+                />
+                <Bouton type="submit" disabled={envoi}>
+                  {envoi ? 'Validation…' : 'Valider la présence du groupe'}
+                </Bouton>
+              </form>
+            )}
+            {(profil?.role === 'citoyen' || profil?.role === 'groupe') &&
+              !action.ma_presence_validee &&
+              !action.jour_j &&
+              !action.terminee && (
               <p className="text-center text-sm text-slate-600">
                 Le jour de l’action, saisissez ici le code donné par l’association pour valider votre présence.
               </p>

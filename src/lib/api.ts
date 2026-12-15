@@ -15,6 +15,7 @@ import {
   SQL_MES_INSCRIPTIONS,
   SQL_VALIDER_ASSOCIATION,
   SQL_VALIDER_PRESENCE,
+  SQL_VALIDER_PRESENCE_GROUPE,
 } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
@@ -253,7 +254,8 @@ const ERREURS_PRESENCE: Record<string, string> = {
   BAP03: 'Le code ne peut être saisi que le jour de l’action.',
   BAP04: 'Code incorrect. Vérifiez-le auprès de l’association.',
   BAP05: 'Votre présence est déjà validée.',
-  BAP06: 'Seul un participant inscrit individuellement saisit ce code.',
+  BAP06: 'Ce type de compte ne peut pas valider cette présence.',
+  BAP07: 'Indiquez au moins 1 présent.',
 }
 
 /** US-C07 : valider ma présence avec le code donné par l'association (jour J, une fois, inscrit). */
@@ -261,6 +263,24 @@ export async function validerPresence(uid: string, actionId: string, code: strin
   if (!code.trim()) throw new ErreurApi('Saisissez le code donné par l’association.')
   try {
     await enTantQue(await base(), uid, SQL_VALIDER_PRESENCE, [actionId, code])
+  } catch (e) {
+    const message = ERREURS_PRESENCE[codeSql(e) ?? '']
+    if (message) throw new ErreurApi(message)
+    throw e
+  }
+}
+
+/** US-G03 : le groupe valide sa présence (code + nombre de présents). Renvoie les points crédités. */
+export async function validerPresenceGroupe(uid: string, actionId: string, code: string, nbPresents: number): Promise<number> {
+  if (!code.trim()) throw new ErreurApi('Saisissez le code donné par l’association.')
+  if (!Number.isInteger(nbPresents) || nbPresents < 1) throw new ErreurApi('Indiquez au moins 1 présent.')
+  try {
+    const [l] = await enTantQue<{ points: number }>(await base(), uid, SQL_VALIDER_PRESENCE_GROUPE, [
+      actionId,
+      code,
+      nbPresents,
+    ])
+    return l.points
   } catch (e) {
     const message = ERREURS_PRESENCE[codeSql(e) ?? '']
     if (message) throw new ErreurApi(message)

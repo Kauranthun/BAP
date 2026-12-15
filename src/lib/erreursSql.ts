@@ -9,7 +9,8 @@ const PAR_MESSAGE: [RegExp, string][] = [
   [/hors_jour_action/, 'BAP03'],
   [/code_invalide/, 'BAP04'],
   [/presence_deja_validee/, 'BAP05'],
-  [/validation_reservee_citoyens/, 'BAP06'],
+  [/validation_reservee_(citoyens|groupes)/, 'BAP06'],
+  [/nb_presents_invalide/, 'BAP07'],
   [/mot_de_passe_faible/, '22023'],
   [/violates check constraint/i, '23514'],
 ]
