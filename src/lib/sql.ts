@@ -37,3 +37,9 @@ export const SQL_MES_INSCRIPTIONS = `
   join public.actions a on a.id = i.action_id
   where i.profil_id = $1
   order by a.date`
+
+/** US-C06 : me désinscrire. $1 inscription, $2 moi. Aucune ligne renvoyée si refusé (RLS). */
+export const SQL_DESINSCRIRE = `
+  delete from public.inscriptions
+  where id = $1 and profil_id = $2
+  returning action_id`
