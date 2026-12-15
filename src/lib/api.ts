@@ -3,10 +3,10 @@
 import { base } from './base'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
-import { SQL_CREER_ACTION } from './sql'
+import { SQL_CREER_ACTION, SQL_DETAIL_ACTION } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
-import type { ActionAVenir, Profil, Role } from './types'
+import type { ActionAVenir, DetailAction, Profil, Role } from './types'
 
 /** Erreur à afficher telle quelle à l'utilisateur. */
 export class ErreurApi extends Error {}
@@ -179,4 +179,15 @@ export async function creerAction(uid: string, s: SaisieAction): Promise<string>
     if (codeErreur(e) === '42501') throw new ErreurApi('Votre compte doit être validé par un administrateur pour publier.')
     throw e
   }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** US-C04 : détail d'une action, ou null si elle n'existe pas. */
+export async function detailAction(uid: string, actionId: string): Promise<DetailAction | null> {
+  if (!UUID.test(actionId)) return null
+  const [a] = await enTantQue<Omit<DetailAction, 'date'> & { date: Date }>(await base(), uid, SQL_DETAIL_ACTION, [
+    actionId,
+  ])
+  return a ? { ...a, date: iso(a.date) } : null
 }
