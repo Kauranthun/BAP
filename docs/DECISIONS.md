@@ -9,3 +9,10 @@ Décisions non couvertes par `CLAUDE.md`, choisies au plus simple. À relire par
 | 2026-12-15 | TECH-01 | Le côté **PWA installable** (manifest, service worker, icônes) est reporté à **TECH-06**. | TECH-01 exige seulement une app vide en ligne ; évite de produire les icônes maintenant. |
 | 2026-12-15 | TECH-01 | `vercel.json` réécrit toutes les routes vers `index.html`. | Prépare le routage côté client (pas de 404 au rechargement). |
 | 2026-12-15 | TECH-01 | `.gitattributes` force les fins de ligne LF. | Équipe sous Windows + build Linux sur Vercel : évite les diffs parasites CRLF. |
+| 2026-12-15 | TECH-02 | `actions.date` est un `timestamptz` (date **et** heure de début), affiché en Europe/Paris. Pas d'heure de fin. | Le modèle n'a qu'un champ date ; une heure de début suffit pour « horaires » (US-C04). |
+| 2026-12-15 | TECH-02 | `code_presence` protégé par **droits par colonne** : `authenticated` ne peut pas le lire ; l'association l'obtiendra via une fonction serveur (US-A03). Le client doit lister les colonnes (`select('id,titre,…')`, jamais `*`). | La RLS filtre des lignes, pas des colonnes. |
+| 2026-12-15 | TECH-02 | `niveau_pollution` = énumération `faible` / `moyen` / `fort`. | Valeurs les plus simples à saisir sur mobile. |
+| 2026-12-15 | TECH-02 | Le profil est créé par un **trigger** sur `auth.users` à partir des métadonnées d'inscription ; le rôle `admin` n'est jamais accepté (promotion admin par SQL uniquement). `role` et `association_validee` ne sont pas modifiables par le client. | Empêche l'élévation de privilèges côté client. |
+| 2026-12-15 | TECH-02 | Les actions sont lisibles par **tout utilisateur connecté** (pas par les visiteurs anonymes). | Le plus simple ; seul `code_presence` est sensible. |
+| 2026-12-15 | TECH-02 | Tests RLS automatisés avec **Vitest + PGlite** (PostgreSQL WASM) et une simulation de Supabase (`supabase/tests/supabase-stub.sql`). | Pas de Docker / CLI Supabase sur le poste ; vérifie le vrai SQL sans compte. |
+| 2026-12-15 | TECH-02 | Migrations SQL dans `supabase/migrations/`, appliquées à la main via le SQL Editor de Supabase. | Pas de CLI Supabase installée ; aucune clé à manipuler. |
