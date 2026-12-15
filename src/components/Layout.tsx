@@ -7,9 +7,9 @@ export default function Layout() {
   const { session, profil } = useAuth()
   return (
     <div className="min-h-svh bg-slate-50">
-      <header className="bg-sky-900 px-4 pt-3 text-white">
+      <header className="bg-sky-900 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto flex max-w-md items-center justify-between gap-3 pb-3">
-          <Link to="/" className="text-lg font-bold">
+          <Link to="/" className="min-h-11 content-center text-lg font-bold">
             BAP
             {profil && <span className="ml-2 text-xs font-normal text-sky-200">{LIBELLE_ROLE[profil.role]}</span>}
           </Link>
@@ -45,7 +45,7 @@ export default function Layout() {
           </nav>
         )}
       </header>
-      <main className="mx-auto max-w-md px-4 py-6">
+      <main className="mx-auto max-w-md px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <Outlet />
       </main>
     </div>

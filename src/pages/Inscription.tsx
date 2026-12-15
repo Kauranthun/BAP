@@ -178,7 +178,7 @@ export default function Inscription() {
       </form>
       <p className="mt-6 text-center text-sm text-slate-700">
         Déjà inscrit ?{' '}
-        <Link to="/connexion" className="font-semibold text-sky-700 underline">
+        <Link to="/connexion" className="inline-block min-h-11 content-center font-semibold text-sky-700 underline">
           Se connecter
         </Link>
       </p>

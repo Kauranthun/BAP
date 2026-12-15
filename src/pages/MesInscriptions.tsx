@@ -29,7 +29,7 @@ export default function MesInscriptions() {
       {inscriptions.length === 0 && (
         <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-slate-600">
           <p>Vous n’êtes inscrit à aucune action pour l’instant.</p>
-          <Link to="/actions" className="mt-2 inline-block font-semibold text-sky-700 underline">
+          <Link to="/actions" className="mt-2 inline-block min-h-11 content-center font-semibold text-sky-700 underline">
             Voir les actions à venir
           </Link>
         </div>
