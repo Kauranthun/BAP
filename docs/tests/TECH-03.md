@@ -20,9 +20,7 @@
 - Citoyen, association : via `/inscription`
 - Admin : compte de démo `admin@example.org` / `RadeDeBrest29`. Pour promouvoir un autre compte (console) :
   `await bapSql("update profils set role = 'admin' where id = (select id from auth.users where email = 'moi@exemple.fr')")`
-- Groupe : formulaire avec US-G01 (sprint 2). En attendant, créer un compte citoyen puis (console) :
-  `await bapSql("update profils set role = 'groupe', type_structure = 'ecole', nom_referent = 'M. Le Gall' where id = (select id from auth.users where email = 'groupe@exemple.fr')")`
-  puis se déconnecter / reconnecter.
+- Groupe : « Créer un compte » → « École / entreprise » (US-G01).
 
 ## Checklist manuelle (390 px)
 - [ ] Visiteur : ouvrir `/actions`, `/profil`, `/association`, `/admin` → redirection vers `/connexion`

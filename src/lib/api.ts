@@ -6,7 +6,7 @@ import { enTantQue } from './rls'
 import { SQL_CREER_ACTION, SQL_DESINSCRIRE, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
 import type { SaisieAction } from './validationAction'
 import { ecrireSession } from './session'
-import type { ActionAVenir, DetailAction, Profil, Role } from './types'
+import type { ActionAVenir, DetailAction, Profil, Role, TypeStructure } from './types'
 
 /** Erreur à afficher telle quelle à l'utilisateur. */
 export class ErreurApi extends Error {}
@@ -20,10 +20,18 @@ export async function creerCompte(saisie: {
   nom: string
   email: string
   motDePasse: string
-  role: Extract<Role, 'citoyen' | 'association'>
+  role: Extract<Role, 'citoyen' | 'association' | 'groupe'>
+  /** Groupe (US-G01) uniquement : jamais de nom d'élève ou de salarié. */
+  typeStructure?: TypeStructure
+  nomReferent?: string
 }): Promise<void> {
   const email = saisie.email.trim().toLowerCase()
-  if (saisie.nom.trim().length < 2) throw new ErreurApi('Indiquez un nom ou pseudo (2 caractères minimum).')
+  if (saisie.nom.trim().length < 2) throw new ErreurApi('Indiquez un nom (2 caractères minimum).')
+  if (saisie.role === 'groupe') {
+    if (!saisie.typeStructure) throw new ErreurApi('Indiquez s’il s’agit d’une école ou d’une entreprise.')
+    if ((saisie.nomReferent ?? '').trim().length < 2)
+      throw new ErreurApi('Indiquez le nom du référent (2 caractères minimum).')
+  }
   if (!emailValide(email)) throw new ErreurApi('Adresse email invalide.')
   const verif = verifierMotDePasse(saisie.motDePasse)
   if (!verif.valide) throw new ErreurApi(`Mot de passe trop faible : il faut ${verif.erreurs.join(', ')}.`)
@@ -33,13 +41,21 @@ export async function creerCompte(saisie: {
     const { rows } = await db.query<{ id: string }>('select auth.creer_utilisateur($1, $2, $3) as id', [
       email,
       saisie.motDePasse,
-      { nom: saisie.nom.trim(), role: saisie.role },
+      saisie.role === 'groupe'
+        ? {
+            nom: saisie.nom.trim(),
+            role: 'groupe',
+            type_structure: saisie.typeStructure,
+            nom_referent: saisie.nomReferent?.trim(),
+          }
+        : { nom: saisie.nom.trim(), role: saisie.role },
     ])
     ecrireSession({ uid: rows[0].id, email })
   } catch (e) {
     const code = (e as { code?: string }).code
     if (code === '23505') throw new ErreurApi('Un compte existe déjà avec cet email.')
     if (code === '22023') throw new ErreurApi('Mot de passe refusé : il n’est pas assez sécurisé.')
+    if (code === '23514') throw new ErreurApi('Informations du compte incomplètes ou trop longues.')
     throw e
   }
 }
