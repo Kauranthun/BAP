@@ -2,8 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Bouton, Champ, Titre } from '../components/ui'
-import { traduireErreurAuth } from '../lib/erreurs'
-import { supabase } from '../lib/supabase'
+import { connecter, ErreurApi } from '../lib/api'
 
 export default function Connexion() {
   const { session } = useAuth()
@@ -20,9 +19,13 @@ export default function Connexion() {
     setErreur(null)
     if (!email.trim() || !motDePasse) return setErreur('Renseignez votre email et votre mot de passe.')
     setEnvoi(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: motDePasse })
-    setEnvoi(false)
-    if (error) setErreur(traduireErreurAuth(error.message))
+    try {
+      await connecter(email, motDePasse)
+    } catch (e) {
+      setErreur(e instanceof ErreurApi ? e.message : 'Une erreur est survenue. Réessayez.')
+    } finally {
+      setEnvoi(false)
+    }
   }
 
   return (

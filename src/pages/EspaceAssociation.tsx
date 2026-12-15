@@ -1,30 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
+import { actionsDeLAssociation, type ActionAssociation } from '../lib/api'
 import { dateEtHeure } from '../lib/dates'
-import { supabase } from '../lib/supabase'
-
-interface ActionAsso {
-  id: string
-  titre: string
-  date: string
-  lieu: string
-  nb_places: number
-}
 
 export default function EspaceAssociation() {
   const { profil } = useAuth()
-  const [actions, setActions] = useState<ActionAsso[] | null>(null)
+  const [actions, setActions] = useState<ActionAssociation[] | null>(null)
   const [erreur, setErreur] = useState(false)
 
   useEffect(() => {
     if (!profil) return
-    supabase
-      .from('actions')
-      .select('id, titre, date, lieu, nb_places')
-      .eq('association_id', profil.id)
-      .order('date')
-      .then(({ data, error }) => (error ? setErreur(true) : setActions(data)))
+    actionsDeLAssociation(profil.id).then(setActions, () => setErreur(true))
   }, [profil])
 
   if (!profil) return <Chargement />

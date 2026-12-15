@@ -1,19 +1,10 @@
-import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/contexte'
+import { deconnecter } from '../lib/api'
 import { ECRANS, LIBELLE_ROLE } from '../lib/roles'
-import { supabase } from '../lib/supabase'
 
 export default function Layout() {
   const { session, profil } = useAuth()
-  const [deconnexion, setDeconnexion] = useState(false)
-
-  async function seDeconnecter() {
-    setDeconnexion(true)
-    await supabase.auth.signOut()
-    setDeconnexion(false)
-  }
-
   return (
     <div className="min-h-svh bg-slate-50">
       <header className="bg-sky-900 px-4 pt-3 text-white">
@@ -25,8 +16,7 @@ export default function Layout() {
           {session ? (
             <button
               type="button"
-              onClick={seDeconnecter}
-              disabled={deconnexion}
+              onClick={deconnecter}
               className="min-h-11 rounded-lg border border-white/40 px-3 text-sm font-medium hover:bg-white/10"
             >
               Se déconnecter
