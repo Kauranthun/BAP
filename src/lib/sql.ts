@@ -71,3 +71,16 @@ export const SQL_LISTER_ASSOCIATIONS = `
 /** US-G03 : le groupe valide sa présence. $1 action, $2 code, $3 nombre de présents. Renvoie les points crédités
  *  (10 × présents, plafonné aux inscrits). Erreurs : BAP02/03/04/05 comme US-C07, BAP06 pas groupe, BAP07 présents < 1. */
 export const SQL_VALIDER_PRESENCE_GROUPE = `select public.valider_presence_groupe($1, $2, $3) as points`
+
+/** US-C28 : signaler une zone de déchets en mon nom. $1 moi, $2 lieu, $3 description, $4 niveau. */
+export const SQL_SIGNALER = `
+  insert into public.signalements (auteur_id, lieu, description, niveau_pollution)
+  values ($1, $2, $3, $4)
+  returning id`
+
+/** US-C28 : MES signalements, du plus récent au plus ancien. $1 moi. */
+export const SQL_MES_SIGNALEMENTS = `
+  select id, lieu, description, niveau_pollution, date, statut
+  from public.signalements
+  where auteur_id = $1
+  order by date desc`

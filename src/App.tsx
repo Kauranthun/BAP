@@ -15,6 +15,7 @@ import InscritsAction from './pages/InscritsAction'
 import MesInscriptions from './pages/MesInscriptions'
 import MonProfil from './pages/MonProfil'
 import NouvelleAction from './pages/NouvelleAction'
+import Signaler from './pages/Signaler'
 
 // Ouvre la base dès le chargement : vérifie tout de suite qu'aucun autre onglet ne l'utilise.
 void base()
@@ -36,6 +37,7 @@ export default function App() {
                 <Route path="actions/:id" element={<DetailAction />} />
                 <Route path="inscriptions" element={<MesInscriptions />} />
                 <Route path="profil" element={<MonProfil />} />
+                <Route path="signaler" element={<Signaler />} />
                 <Route path="association" element={<EspaceAssociation />} />
                 <Route path="association/nouvelle" element={<NouvelleAction />} />
                 <Route path="association/actions/:id" element={<InscritsAction />} />
