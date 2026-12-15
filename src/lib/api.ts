@@ -211,7 +211,12 @@ export async function sInscrire(uid: string, actionId: string, nbParticipants = 
   } catch (e) {
     const code = codeSql(e)
     if (code === '23505') throw new ErreurApi('Vous êtes déjà inscrit à cette action.')
-    if (code === 'BAP01') throw new ErreurApi('Il n’y a plus assez de places pour cette action.')
+    if (code === 'BAP01')
+      throw new ErreurApi(
+        nbParticipants > 1
+          ? `Il n’y a plus assez de places pour ${nbParticipants} participants.`
+          : 'Il n’y a plus assez de places pour cette action.',
+      )
     if (code === '42501') throw new ErreurApi('Inscription impossible : l’action est terminée.')
     throw e
   }

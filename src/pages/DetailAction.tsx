@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/contexte'
-import { Alerte, Bouton, Chargement } from '../components/ui'
+import { Alerte, Bouton, Chargement, Champ } from '../components/ui'
 import { detailAction, ErreurApi, seDesinscrire, sInscrire } from '../lib/api'
 import { dateCourte, heure } from '../lib/dates'
+import { verifierParticipants } from '../lib/participants'
 import { libellePlaces } from '../lib/places'
 import type { DetailAction as Detail } from '../lib/types'
 
@@ -27,6 +28,8 @@ export default function DetailAction() {
   const [envoi, setEnvoi] = useState(false)
   const [message, setMessage] = useState<{ id: string; type: 'succes' | 'erreur'; texte: string } | null>(null)
   const [confirmerDesinscription, setConfirmerDesinscription] = useState(false)
+  const [participants, setParticipants] = useState('')
+  const [erreurParticipants, setErreurParticipants] = useState<string | null>(null)
 
   useEffect(() => {
     if (!uid) return
@@ -121,7 +124,39 @@ export default function DetailAction() {
             <Bouton disabled>Complet</Bouton>
           )
         ) : profil?.role === 'groupe' ? (
-          <Alerte type="info">L’inscription d’un groupe avec son nombre de participants arrive bientôt.</Alerte>
+          action.places_restantes > 0 ? (
+            // US-G02 : le référent indique seulement le NOMBRE de participants (jamais de noms).
+            <form
+              noValidate
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const probleme = verifierParticipants(participants, action.places_restantes)
+                setErreurParticipants(probleme)
+                if (probleme) return
+                const n = Number(participants)
+                executer(() => sInscrire(uid!, action.id, n), `Groupe inscrit : ${n} place${n > 1 ? 's' : ''} réservée${n > 1 ? 's' : ''}.`)
+              }}
+            >
+              <Champ
+                label="Nombre de participants"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={action.places_restantes}
+                value={participants}
+                onChange={(e) => setParticipants(e.target.value)}
+                aide={`Seul le nombre est demandé, jamais les noms. ${action.places_restantes} au maximum.`}
+                aria-invalid={erreurParticipants ? true : undefined}
+              />
+              {erreurParticipants && <Alerte type="erreur">{erreurParticipants}</Alerte>}
+              <Bouton type="submit" disabled={envoi}>
+                {envoi ? 'Inscription…' : 'Inscrire le groupe'}
+              </Bouton>
+            </form>
+          ) : (
+            <Bouton disabled>Complet</Bouton>
+          )
         ) : null}
       </div>
     </section>
