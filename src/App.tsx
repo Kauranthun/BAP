@@ -1,12 +1,24 @@
-function App() {
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import ConfigManquante from './components/ConfigManquante'
+import Layout from './components/Layout'
+import { supabaseConfigure } from './lib/supabase'
+import Accueil from './pages/Accueil'
+import Inscription from './pages/Inscription'
+
+export default function App() {
+  if (!supabaseConfigure) return <ConfigManquante />
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-sky-50 px-6 text-center">
-      <h1 className="text-4xl font-bold text-sky-900">Hello BAP</h1>
-      <p className="max-w-xs text-base text-sky-800">
-        Brigade anti-plastique : ramassage de déchets sur la rade de Brest.
-      </p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Accueil />} />
+            <Route path="inscription" element={<Inscription />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
-
-export default App
