@@ -9,8 +9,7 @@
 - [x] L'association ne lit toujours pas directement la table `profils` des inscrits (seulement via la fonction)
 
 ## Checklist manuelle (390 px)
-- [ ] Citoyen et groupe inscrits à « Nettoyage de la plage du Minou » (groupe : en attendant US-G02, console :
-  `await bapSql("insert into inscriptions (profil_id, action_id, nb_participants) select id, 'b0000000-0000-4000-8000-000000000001', 12 from profils where role = 'groupe' limit 1")`)
+- [ ] Un citoyen et un groupe de 12 (écran « Inscrire le groupe », US-G02) inscrits à « Nettoyage de la plage du Minou »
 - [ ] Se connecter `rade-propre@example.org` → « Mes actions » → « Nettoyage de la plage du Minou » → « Voir les inscrits »
 - [ ] Compteurs : Participants 13 / 20, Inscriptions 2
 - [ ] Liste : nom du citoyen « 1 pers. » ; nom du groupe « Groupe · École · réf. … » « 12 pers. »
