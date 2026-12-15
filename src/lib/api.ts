@@ -11,7 +11,9 @@ import {
   SQL_DETAIL_ACTION,
   SQL_INSCRIRE,
   SQL_INSCRITS_ACTION,
+  SQL_LISTER_ASSOCIATIONS,
   SQL_MES_INSCRIPTIONS,
+  SQL_VALIDER_ASSOCIATION,
   SQL_VALIDER_PRESENCE,
 } from './sql'
 import type { SaisieAction } from './validationAction'
@@ -173,13 +175,20 @@ export interface AssociationResume {
   association_validee: boolean
 }
 
-/** TECH-03 (admin) : liste des comptes association. La RLS ne renvoie rien aux autres rôles. */
+/** TECH-03 / US-ADM01 (admin) : comptes associations, en attente d'abord. La RLS ne renvoie rien aux autres rôles. */
 export async function listerAssociations(uid: string): Promise<AssociationResume[]> {
-  return enTantQue<AssociationResume>(
-    await base(),
-    uid,
-    `select id, nom, association_validee from public.profils where role = 'association' order by nom`,
-  )
+  return enTantQue<AssociationResume>(await base(), uid, SQL_LISTER_ASSOCIATIONS)
+}
+
+/** US-ADM01 : l'admin valide un compte association (elle peut alors publier). */
+export async function validerAssociation(uid: string, associationId: string): Promise<void> {
+  try {
+    await enTantQue(await base(), uid, SQL_VALIDER_ASSOCIATION, [associationId])
+  } catch (e) {
+    if (codeSql(e) === '42501') throw new ErreurApi('Seul un administrateur peut valider une association.')
+    if (/association_introuvable/.test(String(e))) throw new ErreurApi('Ce compte n’est pas une association.')
+    throw e
+  }
 }
 
 /** US-A01 : une association validée publie une action. Renvoie l'id créé. */

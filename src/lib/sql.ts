@@ -58,3 +58,12 @@ export const SQL_CODE_PRESENCE = `select public.code_presence($1) as code`
 /** US-C07 : valider MA présence avec le code donné par l'association. $1 action, $2 code saisi.
  *  Erreurs : BAP02 pas inscrit, BAP03 pas le jour J, BAP04 code faux, BAP05 déjà validée, BAP06 pas citoyen. */
 export const SQL_VALIDER_PRESENCE = `select public.valider_presence($1, $2)`
+
+/** US-ADM01 : l'admin valide un compte association. $1 profil de l'association. */
+export const SQL_VALIDER_ASSOCIATION = `select public.valider_association($1)`
+
+/** TECH-03 / US-ADM01 : comptes associations, en attente d'abord (l'admin seul voit tous les profils). */
+export const SQL_LISTER_ASSOCIATIONS = `
+  select id, nom, association_validee from public.profils
+  where role = 'association'
+  order by association_validee, nom`
