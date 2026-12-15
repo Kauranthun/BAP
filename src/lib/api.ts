@@ -1,6 +1,7 @@
 // Couche d'accès aux données du PoC (remplace supabase-js).
 // Comptes : fonctions du schéma auth (rôle « serveur »). Données : toujours via enTantQue → RLS active.
 import { base } from './base'
+import { codeSql } from './erreursSql'
 import { emailValide, verifierMotDePasse } from './motDePasse'
 import { enTantQue } from './rls'
 import { SQL_CREER_ACTION, SQL_DESINSCRIRE, SQL_DETAIL_ACTION, SQL_INSCRIRE, SQL_MES_INSCRIPTIONS } from './sql'
@@ -52,7 +53,7 @@ export async function creerCompte(saisie: {
     ])
     ecrireSession({ uid: rows[0].id, email })
   } catch (e) {
-    const code = (e as { code?: string }).code
+    const code = codeSql(e)
     if (code === '23505') throw new ErreurApi('Un compte existe déjà avec cet email.')
     if (code === '22023') throw new ErreurApi('Mot de passe refusé : il n’est pas assez sécurisé.')
     if (code === '23514') throw new ErreurApi('Informations du compte incomplètes ou trop longues.')
@@ -164,9 +165,6 @@ export async function listerAssociations(uid: string): Promise<AssociationResume
   )
 }
 
-/** Code d'erreur PostgreSQL (ex. 42501 = refus RLS, 23505 = doublon). */
-const codeErreur = (e: unknown) => (e as { code?: string }).code
-
 /** US-A01 : une association validée publie une action. Renvoie l'id créé. */
 export async function creerAction(uid: string, s: SaisieAction): Promise<string> {
   try {
@@ -183,7 +181,7 @@ export async function creerAction(uid: string, s: SaisieAction): Promise<string>
     if (!cree) throw new ErreurApi('La date et l’heure de début doivent être dans le futur.')
     return cree.id
   } catch (e) {
-    if (codeErreur(e) === '42501') throw new ErreurApi('Votre compte doit être validé par un administrateur pour publier.')
+    if (codeSql(e) === '42501') throw new ErreurApi('Votre compte doit être validé par un administrateur pour publier.')
     throw e
   }
 }
@@ -204,7 +202,7 @@ export async function sInscrire(uid: string, actionId: string, nbParticipants = 
   try {
     await enTantQue(await base(), uid, SQL_INSCRIRE, [uid, actionId, nbParticipants])
   } catch (e) {
-    const code = codeErreur(e)
+    const code = codeSql(e)
     if (code === '23505') throw new ErreurApi('Vous êtes déjà inscrit à cette action.')
     if (code === 'BAP01') throw new ErreurApi('Il n’y a plus assez de places pour cette action.')
     if (code === '42501') throw new ErreurApi('Inscription impossible : l’action est terminée.')
