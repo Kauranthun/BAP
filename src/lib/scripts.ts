@@ -23,4 +23,4 @@ function empreinte(texte: string): string {
   return (h >>> 0).toString(36)
 }
 
-export const NOM_BASE = `bap-poc-${empreinte(SCRIPTS.join('\n'))}`
+export const NOM_BASE = `bap-poc-v2-${empreinte(SCRIPTS.join('\n'))}`
