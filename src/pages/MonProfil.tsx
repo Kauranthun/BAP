@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/contexte'
 import { Alerte, Chargement, Titre } from '../components/ui'
 import { mesInscriptions, type MonInscription } from '../lib/api'
-import { totalPoints } from '../lib/points'
+import { dateCourte } from '../lib/dates'
+import { historiquePoints, totalPoints } from '../lib/points'
 
 // US-C02 : après connexion, points et inscriptions visibles (la liste détaillée est sur /inscriptions, US-C27).
+// US-C08 : total des points et historique des participations validées.
 export default function MonProfil() {
   const { profil } = useAuth()
   const [inscriptions, setInscriptions] = useState<MonInscription[] | null>(null)
@@ -18,6 +20,7 @@ export default function MonProfil() {
 
   if (!profil) return <Chargement />
   const aVenir = inscriptions?.filter((i) => !i.action.terminee).length ?? 0
+  const historique = inscriptions ? historiquePoints(inscriptions) : []
 
   return (
     <section className="space-y-4">
@@ -41,7 +44,37 @@ export default function MonProfil() {
         <p className="text-4xl font-bold" data-testid="total-points">
           {inscriptions ? totalPoints(inscriptions) : '…'}
         </p>
+        {inscriptions && (
+          <p className="mt-1 text-sm text-sky-100">
+            {historique.length} participation{historique.length > 1 ? 's' : ''} validée{historique.length > 1 ? 's' : ''}
+          </p>
+        )}
       </div>
+
+      {inscriptions && (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-slate-900">Historique des points</h2>
+          {historique.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-600">
+              Aucun point pour l’instant : participez à une action et saisissez le code de présence le jour J.
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+              {historique.map((i) => (
+                <li key={i.id}>
+                  <Link to={`/actions/${i.action.id}`} className="flex items-center justify-between gap-3 p-3 hover:bg-slate-50">
+                    <span className="min-w-0">
+                      <span className="block font-medium break-words text-slate-900">{i.action.titre}</span>
+                      <span className="block text-sm text-slate-600">{dateCourte(i.action.date)}</span>
+                    </span>
+                    <span className="shrink-0 font-bold text-emerald-700">+{i.points_gagnes} pts</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {erreur && <Alerte type="erreur">{erreur}</Alerte>}
       {inscriptions && (

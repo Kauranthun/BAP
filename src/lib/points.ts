@@ -28,3 +28,15 @@ export function progression(total: number): { niveau: number; acquis: number; re
     pourcentage: Math.round((acquis / POINTS_PAR_NIVEAU) * 100),
   }
 }
+
+export interface LigneHistorique extends LignePoints {
+  presence_validee: boolean
+  action: { date: string }
+}
+
+/** US-C08 : historique des points = participations validées ayant rapporté des points, la plus récente d'abord. */
+export function historiquePoints<T extends LigneHistorique>(inscriptions: T[]): T[] {
+  return inscriptions
+    .filter((i) => i.presence_validee && i.points_gagnes > 0)
+    .sort((a, b) => b.action.date.localeCompare(a.action.date))
+}
